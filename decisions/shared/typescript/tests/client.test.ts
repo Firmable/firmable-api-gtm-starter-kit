@@ -209,3 +209,32 @@ test("decision batch reports top-level credits", async () => {
   await client.makeDecision("is_b2b", { records: [{ domain: "a.example" }, { domain: "b.example" }] });
   assert.equal(client.budget.reported, 0.28);
 });
+
+test("a refused reserve leaves state unchanged and a smaller one still works", () => {
+  const b = new CreditBudget(10);
+  const allowances = () => [...(b as unknown as { allowances: Set<string> }).allowances].sort();
+  b.reserve([["decision", 2]], "/decisions"); // holds 3: 2 credits plus the rounding allowance
+  assert.deepEqual([b.reserved, b.published, allowances()], [3, 2, ["decision"]]);
+  assert.throws(() => b.reserve([["company", 5], ["ai_adoption", 3]], "/company"), BudgetExceededError); // needs 9, only 7 remain
+  assert.deepEqual([b.reserved, b.published, allowances()], [3, 2, ["decision"]]);
+  assert.equal(b.reserve([["ai_adoption", 1]], "/ai-adoption"), 2);
+  assert.deepEqual([b.reserved, b.published, allowances()], [5, 3, ["ai_adoption", "decision"]]);
+});
+
+test("release returns a hold to the earlier state", () => {
+  const b = new CreditBudget(10);
+  b.reserve([["company", 1]], "/company");
+  const earlier = [b.reserved, b.published];
+  const hold = b.reserve([["company", 2]], "/company");
+  assert.deepEqual([b.reserved, b.published], [3, 3]);
+  b.release(hold, 2);
+  assert.deepEqual([b.reserved, b.published], earlier);
+});
+
+test("release never takes reserved below zero", () => {
+  const b = new CreditBudget(10);
+  const hold = b.reserve([["company", 1]], "/company");
+  b.release(hold + 4, 5);
+  assert.equal(b.reserved, 0);
+  assert.equal(b.published, 0);
+});

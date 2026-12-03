@@ -230,3 +230,32 @@ def test_decision_batch_reports_top_level_credits():
     client, _ = make_client({"exchanges": [ex("POST", "/decisions", resp)]})
     client.make_decision("is_b2b", {"records": [{"domain": "a.example"}, {"domain": "b.example"}]})
     assert client.budget.reported == 0.28
+
+
+def test_refused_reserve_leaves_state_unchanged_and_a_smaller_one_still_works():
+    b = CreditBudget(10)
+    b.reserve([("decision", 2.0)], "/decisions")  # holds 3: 2 credits plus the rounding allowance
+    before = (b.reserved, b.published, set(b._allowances))
+    assert before == (3.0, 2.0, {"decision"})
+    with pytest.raises(BudgetExceededError):
+        b.reserve([("company", 5.0), ("ai_adoption", 3.0)], "/company")  # needs 9, only 7 remain
+    assert (b.reserved, b.published, set(b._allowances)) == before
+    assert b.reserve([("ai_adoption", 1.0)], "/ai-adoption") == 2.0
+    assert b.reserved == 5.0 and b.published == 3.0 and b._allowances == {"decision", "ai_adoption"}
+
+
+def test_release_returns_a_hold_to_the_earlier_state():
+    b = CreditBudget(10)
+    b.reserve([("company", 1.0)], "/company")
+    earlier = (b.reserved, b.published)
+    hold = b.reserve([("company", 2.0)], "/company")
+    assert (b.reserved, b.published) == (3.0, 3.0)
+    b.release(hold, 2.0)
+    assert (b.reserved, b.published) == earlier
+
+
+def test_release_never_takes_reserved_below_zero():
+    b = CreditBudget(10)
+    hold = b.reserve([("company", 1.0)], "/company")
+    b.release(hold + 4.0, 5.0)
+    assert b.reserved == 0.0 and b.published == 0.0
