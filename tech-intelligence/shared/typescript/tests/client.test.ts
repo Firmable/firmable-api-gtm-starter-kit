@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {
   AuthenticationError, BadRequestError, BudgetExceededError, CreditBudget, FirmableClient, ForbiddenError,
   InsufficientCreditsError, InvalidResponseError, NotFoundError, RateLimitedError, RedirectBlockedError,
-  ServerError, TransportTimeoutError,
+  ServerError, TransportTimeoutError, UnexpectedStatusError,
 } from "../src/index.js";
 import { FixtureError, FixtureTransport, TEST_KEY, makeClient } from "../src/testing.js";
 
@@ -53,7 +53,8 @@ test("fractional reservation adds one allowance per category", () => {
 });
 
 const cases: [number, Json][] = [[400, BadRequestError], [401, AuthenticationError], [402, InsufficientCreditsError],
-  [403, ForbiddenError], [404, NotFoundError], [429, RateLimitedError], [500, ServerError], [502, ServerError]];
+  [403, ForbiddenError], [404, NotFoundError], [429, RateLimitedError], [500, ServerError], [502, ServerError],
+  [504, ServerError]];
 for (const [status, cls] of cases) {
   test(`status ${status} maps to ${cls.name} and is not retried`, async () => {
     const resp = { status, json: { error: { code: "x_code", message: "went wrong" } }, headers: { "Retry-After": "3" } };
@@ -68,6 +69,23 @@ for (const [status, cls] of cases) {
     else { assert.ok(!err.chargeUncertain); assert.equal(client.budget.reserved, 0); }
   });
 }
+
+test("unmapped status is unexpected and charge-uncertain only when billable", async () => {
+  const resp = { status: 418, json: { error: { code: "teapot", message: "short and stout" } } };
+  const [billable, t] = makeClient({ exchanges: [ex("GET", "/company", resp)] });
+  const err: Json = await billable.getCompany({ fqdn: "acme.example" }).catch((e) => e);
+  assert.ok(err instanceof UnexpectedStatusError);
+  assert.equal(t.sent.length, 1);
+  assert.equal(err.status, 418);
+  assert.ok(err.chargeUncertain);
+  assert.equal(billable.budget.uncertainRequests, 1);
+  const [free] = makeClient({ exchanges: [ex("GET", "/decisions", resp)] });
+  const freeErr: Json = await free.listDecisionTools().catch((e) => e);
+  assert.ok(freeErr instanceof UnexpectedStatusError);
+  assert.equal(freeErr.status, 418);
+  assert.ok(!freeErr.chargeUncertain);
+  assert.equal(free.budget.uncertainRequests, 0);
+});
 
 test("free endpoint 5xx is not charge-uncertain", async () => {
   const [client] = makeClient({ exchanges: [ex("GET", "/decisions", { status: 503, text: "busy" })] });
