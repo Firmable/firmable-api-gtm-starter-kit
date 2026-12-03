@@ -46,6 +46,40 @@ def test_read_accepts_trailing_empty_and_short_rows(tmp_path):
     assert [r["account_name"] for r in rows] == ["Acme", ""]
 
 
+@pytest.mark.parametrize("header", ["domain,domain", "domain, domain"])
+def test_read_rejects_repeated_columns(tmp_path, header):
+    p = tmp_path / "a.csv"
+    p.write_text(header + "\na.example,b.example\n", encoding="utf-8")
+    with pytest.raises(InputError) as info:
+        read_rows(p, required=["domain"])
+    assert str(info.value) == "a.csv has repeated column(s): domain"
+
+
+def test_read_lists_every_repeated_column_once(tmp_path):
+    p = tmp_path / "a.csv"
+    p.write_text("domain,name,domain,name,domain,other\n1,2,3,4,5,6\n", encoding="utf-8")
+    with pytest.raises(InputError) as info:
+        read_rows(p)
+    assert str(info.value) == "a.csv has repeated column(s): domain, name"
+
+
+@pytest.mark.parametrize("header", ["domain,domain", "domain, domain"])
+def test_read_rejects_repeated_columns(tmp_path, header):
+    p = tmp_path / "a.csv"
+    p.write_text(header + "\na.example,b.example\n", encoding="utf-8")
+    with pytest.raises(InputError) as info:
+        read_rows(p, required=["domain"])
+    assert str(info.value) == "a.csv has repeated column(s): domain"
+
+
+def test_read_lists_every_repeated_column_once(tmp_path):
+    p = tmp_path / "a.csv"
+    p.write_text("domain,name,domain,name,domain,other\n1,2,3,4,5,6\n", encoding="utf-8")
+    with pytest.raises(InputError) as info:
+        read_rows(p)
+    assert str(info.value) == "a.csv has repeated column(s): domain, name"
+
+
 @pytest.mark.parametrize("bad", ["", "   \n", "not,a\n"])
 def test_read_rejects_empty_or_missing_columns(tmp_path, bad):
     p = tmp_path / "in.csv"

@@ -93,6 +93,10 @@ export function readRows(path: string, opts: { required?: string[]; anyOf?: stri
     const table = parseCsv(text);
     if (!table.length) throw new InputError(`${name} has no header row.`);
     const header = table[0];
+    const names = header.map((h) => h.trim());
+    // Blank header names are ignored, like trailing empty columns in spreadsheet exports.
+    const repeated = [...new Set(names.filter((c, i) => c !== "" && names.indexOf(c) !== i))];
+    if (repeated.length) throw new InputError(`${name} has repeated column(s): ${repeated.join(", ")}`);
     const missing = required.filter((c) => !header.includes(c));
     if (missing.length) throw new InputError(`${name} is missing column(s): ${missing.join(", ")}`);
     raw = table.slice(1).map((cells, idx) => {
