@@ -34,6 +34,7 @@ def read_rows(path: str | Path, *, required: Iterable[str] = (), any_of: Iterabl
     if not text.strip():
         raise InputError(f"Input file is empty: {p.name}")
     raw: list[Any]
+    header_len = 0
     if p.suffix.lower() == ".json":
         try:
             data = json.loads(text)
@@ -48,6 +49,7 @@ def read_rows(path: str | Path, *, required: Iterable[str] = (), any_of: Iterabl
         reader = csv.DictReader(_io.StringIO(text, newline=""))
         if not reader.fieldnames:
             raise InputError(f"{p.name} has no header row.")
+        header_len = len(reader.fieldnames)
         missing = [c for c in required if c not in reader.fieldnames]
         if missing:
             raise InputError(f"{p.name} is missing column(s): {', '.join(missing)}")
@@ -63,6 +65,9 @@ def read_rows(path: str | Path, *, required: Iterable[str] = (), any_of: Iterabl
         if not isinstance(item, dict):
             problems.append(f"row {n}: is not an object")
             continue
+        extra = item.get(None)
+        if isinstance(extra, list) and any(str(c).strip() for c in extra):
+            problems.append(f"row {n}: has {header_len + len(extra)} cells but the header has {header_len}")
         row = {str(k).strip(): _cell_text(v) for k, v in item.items() if k is not None}
         row_id = row.get("row_id") or f"row-{n}"
         if row_id in seen_ids:

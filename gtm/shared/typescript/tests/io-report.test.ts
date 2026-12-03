@@ -37,6 +37,19 @@ test("reports all problems", () => {
     e instanceof InputError && e.message.includes("repeats row 1") && e.message.includes("domain is empty"));
 });
 
+test("reports rows with extra cells", () => {
+  const p = join(tmp(), "a.csv");
+  writeFileSync(p, "domain,account_name\nacme.example,Acme, Inc\n");
+  assert.throws(() => readRows(p, { required: ["domain"] }), (e: Error) =>
+    e instanceof InputError && e.message.includes("row 1: has 3 cells but the header has 2"));
+});
+
+test("accepts trailing empty extra cells and short rows", () => {
+  const p = join(tmp(), "a.csv");
+  writeFileSync(p, "domain,account_name\nacme.example,Acme,,\nbeta.example\n");
+  assert.deepEqual(readRows(p, { required: ["domain"] }).map((r) => r.account_name), ["Acme", ""]);
+});
+
 for (const bad of ["", "   \n", "not,a\n"]) {
   test(`rejects empty or missing columns: ${JSON.stringify(bad)}`, () => {
     const p = join(tmp(), "in.csv");

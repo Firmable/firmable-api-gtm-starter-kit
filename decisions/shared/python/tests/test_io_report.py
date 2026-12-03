@@ -31,6 +31,21 @@ def test_read_reports_all_problems(tmp_path):
     assert "repeats row 1" in msg and "domain is empty" in msg
 
 
+def test_read_reports_rows_with_extra_cells(tmp_path):
+    p = tmp_path / "a.csv"
+    p.write_text("domain,account_name\nacme.example,Acme, Inc\n", encoding="utf-8")
+    with pytest.raises(InputError) as info:
+        read_rows(p, required=["domain"])
+    assert "row 1: has 3 cells but the header has 2" in str(info.value)
+
+
+def test_read_accepts_trailing_empty_and_short_rows(tmp_path):
+    p = tmp_path / "a.csv"
+    p.write_text("domain,account_name\nacme.example,Acme,,\nbeta.example\n", encoding="utf-8")
+    rows = read_rows(p, required=["domain"])
+    assert [r["account_name"] for r in rows] == ["Acme", ""]
+
+
 @pytest.mark.parametrize("bad", ["", "   \n", "not,a\n"])
 def test_read_rejects_empty_or_missing_columns(tmp_path, bad):
     p = tmp_path / "in.csv"
