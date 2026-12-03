@@ -4,7 +4,7 @@ import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
-  InputError, Report, esc, findDuplicates, link, normaliseDomain, parseCsv, readRows, safeCell, safeUrl, writeCsv,
+  InputError, Report, esc, findDuplicates, link, normaliseDomain, parseCsv, readRows, safeCell, safeUrl, table, writeCsv,
 } from "../src/index.js";
 
 const tmp = () => mkdtempSync(join(tmpdir(), "gtm-"));
@@ -139,6 +139,24 @@ test("report escapes and loads nothing external", () => {
   assert.ok(!out.includes("<img") && out.includes("&lt;img"));
   assert.ok(!out.includes("<script"));
   assert.ok(!out.includes('src="http'));
+});
+
+test("table header cells have column scope and are escaped", () => {
+  const out = table(["Name", "<b>Domain</b>"], [["Acme", "acme.example"]]);
+  assert.ok(out.includes('<th scope="col">Name</th>'));
+  assert.ok(out.includes('<th scope="col">&lt;b&gt;Domain&lt;/b&gt;</th>'));
+  assert.ok(!out.includes("<th>") && !out.includes("<b>"));
+});
+
+test("report tables never emit a th without scope", () => {
+  const result = { mode: "test-fixture", generated_at: "t", input: { file: "x.csv", row_count: 1, config: {} },
+    coverage: [], errors: [{ row_id: "row-1", endpoint: "/company", message: "went wrong", status: 500 }], credits: {}, ledger: [] };
+  const r = new Report("T", "recipe", result);
+  r.addRequestSection("desc");
+  r.addStandardSections();
+  const out = r.render();
+  assert.ok(out.includes("<table>") && out.includes('<th scope="col">'));
+  assert.ok(!out.includes("<th>"));
 });
 
 for (const phone of ["+61 412 345 678", "+1 (415) 555 0100", "+6141234"]) {

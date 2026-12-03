@@ -101,7 +101,7 @@ export function kv(pairs: [string, unknown][]): string {
 }
 
 export function table(headers: string[], rows: unknown[][]): string {
-  const head = headers.map((h) => `<th>${esc(h)}</th>`).join("");
+  const head = headers.map((h) => `<th scope="col">${esc(h)}</th>`).join("");
   const body = rows.map((r) => "<tr>" + r.map((c) => `<td>${cell(c)}</td>`).join("") + "</tr>").join("");
   return `<div class="scroll"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
 }

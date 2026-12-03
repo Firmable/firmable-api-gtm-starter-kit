@@ -153,6 +153,25 @@ def test_report_has_no_external_resources_and_escapes():
         assert f'src="{bad}' not in out and f"@import url({bad}" not in out
 
 
+def test_table_header_cells_have_column_scope_and_are_escaped():
+    from firmable_client.report import table
+    out = table(["Name", "<b>Domain</b>"], [["Acme", "acme.example"]])
+    assert '<th scope="col">Name</th>' in out
+    assert '<th scope="col">&lt;b&gt;Domain&lt;/b&gt;</th>' in out
+    assert "<th>" not in out and "<b>" not in out
+
+
+def test_report_tables_never_emit_a_th_without_scope():
+    result = {"mode": "test-fixture", "generated_at": "t", "input": {"file": "x.csv", "row_count": 1, "config": {}},
+              "coverage": [], "errors": [{"row_id": "row-1", "endpoint": "/company", "message": "went wrong", "status": 500}], "credits": {}, "ledger": []}
+    r = Report("T", "recipe", result)
+    r.add_request_section("desc")
+    r.add_standard_sections()
+    out = r.render()
+    assert "<table>" in out and '<th scope="col">' in out
+    assert "<th>" not in out
+
+
 @pytest.mark.parametrize("phone", ["+61 412 345 678", "+1 (415) 555 0100", "+6141234"])
 def test_phone_numbers_are_not_prefixed(phone):
     assert safe_cell(phone) == phone
