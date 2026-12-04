@@ -24,4 +24,7 @@ CSV exports prefix values starting with `=`, `+`, `-`, `@`, tab or carriage retu
 
 ## Reporting a vulnerability
 
-Report security issues privately by email to Samuel Medina at samuel@firmable.com. Do not open a public issue for a security problem.
+Please do not open a public issue for a security problem.
+
+Report it privately through GitHub: open the **Security** tab of this repository and select **Report a vulnerability**.
+If you cannot use GitHub, email security@firmable.ai.
