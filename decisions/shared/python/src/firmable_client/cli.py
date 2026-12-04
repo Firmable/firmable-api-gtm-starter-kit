@@ -10,6 +10,7 @@ Exit codes: 0 finished; 2 bad arguments, input or configuration; 3 the run stopp
 from __future__ import annotations
 
 import argparse
+import math
 import os
 import sys
 from pathlib import Path
@@ -27,15 +28,29 @@ def build_parser(recipe: Recipe) -> argparse.ArgumentParser:
     p.add_argument("--config", required=True, help="JSON configuration file")
     p.add_argument("--out", default="out", help="output folder (default: out)")
     p.add_argument("--live", action="store_true", help="call the Firmable API (spends credits)")
-    p.add_argument("--max-credits", type=float, help="credit limit for a live run (required with --live)")
-    p.add_argument("--timeout", type=float, default=DEFAULT_TIMEOUT, help="seconds to wait for each response")
+    p.add_argument("--max-credits", help="credit limit for a live run (required with --live)")
+    p.add_argument("--timeout", default=str(DEFAULT_TIMEOUT), help="seconds to wait for each response")
     return p
+
+
+def _number(flag: str, value: str) -> float:
+    """Parses a numeric flag. Rejects text, nan, inf and -inf, matching the TypeScript command line."""
+    try:
+        n = float(value)
+    except ValueError:
+        n = math.nan
+    if not math.isfinite(n):
+        raise ConfigError(f"{flag} must be a number, not '{value}'.")
+    return n
 
 
 def main(recipe: Recipe, argv: list[str] | None = None) -> int:
     args = build_parser(recipe).parse_args(argv)
     out_dir = Path(args.out)
     try:
+        if args.max_credits is not None:
+            args.max_credits = _number("--max-credits", args.max_credits)
+        args.timeout = _number("--timeout", args.timeout)
         config = recipe.load_config(read_config(args.config))
         rows = recipe.read_input(Path(args.input))
         if args.live and args.max_credits is None:

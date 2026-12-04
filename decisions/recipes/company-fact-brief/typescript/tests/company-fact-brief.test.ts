@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { ConfigError, InputError, main as cliMain, Json } from "firmable-api-client";
 import { fixturesDir, runWithFixtures } from "firmable-api-client/testing";
 import { RECIPE, loadConfig, md, plan } from "../src/recipe.js";
+import { existsSync as pathExists } from "node:fs";
 
 const F = fixturesDir("company-fact-brief");
 const tmp = () => mkdtempSync(join(tmpdir(), "cfb-"));
@@ -181,3 +182,22 @@ test("CLI rejects bad input", async () => {
   writeFileSync(join(d, "in.csv"), "name\nAcme\n");
   assert.equal(await cliMain(RECIPE, ["--input", join(d, "in.csv"), "--config", join(F, "config.json"), "--out", d]), 2);
 });
+
+for (const flag of ["--max-credits", "--timeout"]) {
+  for (const value of ["nan", "inf", "-inf"]) {
+    test(`CLI rejects ${flag} ${value}`, async () => {
+      const out = join(tmp(), "out");
+      const args = ["--input", join(F, "happy.input.csv"), "--config", join(F, "config.json"), "--out", out];
+      assert.equal(await cliMain(RECIPE, [...args, flag, value]), 2);
+      assert.ok(!pathExists(out));
+    });
+  }
+}
+
+for (const value of ["0", "10.5"]) {
+  test(`CLI accepts --max-credits ${value}`, async () => {
+    const out = tmp();
+    const args = ["--input", join(F, "happy.input.csv"), "--config", join(F, "config.json"), "--out", out];
+    assert.equal(await cliMain(RECIPE, [...args, "--max-credits", value]), 0);
+  });
+}
