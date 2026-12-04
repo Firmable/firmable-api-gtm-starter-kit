@@ -1,0 +1,14 @@
+version: 2
+updates:
+  - package-ecosystem: pip
+    directories: ["/gtm", "/decisions", "/tech-intelligence", "/ai-adoption"]
+    schedule:
+      interval: weekly
+  - package-ecosystem: npm
+    directories: ["/gtm", "/decisions", "/tech-intelligence", "/ai-adoption"]
+    schedule:
+      interval: weekly
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
