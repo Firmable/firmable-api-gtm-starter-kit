@@ -21,7 +21,7 @@ ALLOWED_HOSTS = {
 ALLOWED_SUFFIXES = (".example", ".test", ".invalid")
 
 CODE_GLOBS = ["*.py", "*.ts", "*.js", "*.mjs", "*.cjs", "*.sh"]
-# Tests run offline in CI with no API key, and use dummy URLs such as http://x.
+# Tests run offline in CI with no API key, and use dummy URLs with single-letter hosts.
 TEST_PATHS = [":!:**/tests/**", ":!:**/*.test.ts", ":!:**/*.spec.ts"]
 URL = re.compile(r"https?://([A-Za-z0-9.\-]+)")
 
