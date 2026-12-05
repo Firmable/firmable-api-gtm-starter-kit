@@ -1,6 +1,6 @@
 # Installs the shared client, every recipe and the test runner in editable mode.
 # Run from the `tech-intelligence` folder: pip install -r requirements-dev.txt
-pytest>=8
+pytest>=9.2.0
 -e shared/python
 -e recipes/ecosystem-explorer/python
 -e recipes/stack-comparison/python
