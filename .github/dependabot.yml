@@ -1,14 +1,32 @@
 version: 2
 updates:
+  # One PR per dependency across all recipe folders. Major versions are skipped;
+  # a maintainer upgrades those by hand. Security updates still open for any version.
   - package-ecosystem: pip
     directories: ["/gtm", "/decisions", "/tech-intelligence", "/ai-adoption"]
     schedule:
       interval: weekly
+    groups:
+      pip-deps:
+        group-by: dependency-name
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: npm
     directories: ["/gtm", "/decisions", "/tech-intelligence", "/ai-adoption"]
     schedule:
       interval: weekly
+    groups:
+      npm-deps:
+        group-by: dependency-name
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+  # All action bumps in one PR. Majors stay on so pinned actions keep up with runner changes.
   - package-ecosystem: github-actions
     directory: "/"
     schedule:
       interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
