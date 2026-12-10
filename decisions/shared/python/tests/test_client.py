@@ -274,3 +274,16 @@ def test_release_never_takes_reserved_below_zero():
     hold = b.reserve([("company", 1.0)], "/company")
     b.release(hold + 4.0, 5.0)
     assert b.reserved == 0.0 and b.published == 0.0
+
+
+@pytest.mark.parametrize("limit", [float("nan"), float("inf"), float("-inf")])
+def test_credit_budget_rejects_non_finite_limit(limit):
+    with pytest.raises(ValueError, match="finite number"):
+        CreditBudget(limit)
+
+
+def test_credit_budget_still_rejects_negative_and_accepts_zero_and_none():
+    with pytest.raises(ValueError, match="zero or more"):
+        CreditBudget(-1)
+    assert CreditBudget(0).limit == 0
+    assert CreditBudget(None).limit is None

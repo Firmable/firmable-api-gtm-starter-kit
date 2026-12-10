@@ -256,3 +256,15 @@ test("release never takes reserved below zero", () => {
   assert.equal(b.reserved, 0);
   assert.equal(b.published, 0);
 });
+
+test("CreditBudget rejects a non-finite limit", () => {
+  for (const limit of [NaN, Infinity, -Infinity]) {
+    assert.throws(() => new CreditBudget(limit), /finite number/);
+  }
+});
+
+test("CreditBudget still rejects a negative limit and accepts zero and null", () => {
+  assert.throws(() => new CreditBudget(-1), /zero or more/);
+  assert.equal(new CreditBudget(0).limit, 0);
+  assert.equal(new CreditBudget(null).limit, null);
+});

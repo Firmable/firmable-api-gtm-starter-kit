@@ -23,6 +23,7 @@ export class CreditBudget {
   private allowances = new Set<string>();
 
   constructor(public readonly limit: number | null) {
+    if (limit !== null && !Number.isFinite(limit)) throw new Error("credit limit must be a finite number, not nan or infinity");
     if (limit !== null && limit < 0) throw new Error("credit limit must be zero or more");
   }
 
