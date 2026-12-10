@@ -66,22 +66,6 @@ test("lists every repeated column once", () => {
     e instanceof InputError && e.message === "a.csv has repeated column(s): domain, name");
 });
 
-for (const header of ["domain,domain", "domain, domain"]) {
-  test(`rejects repeated columns: ${JSON.stringify(header)}`, () => {
-    const p = join(tmp(), "a.csv");
-    writeFileSync(p, `${header}\na.example,b.example\n`);
-    assert.throws(() => readRows(p, { required: ["domain"] }), (e: Error) =>
-      e instanceof InputError && e.message === "a.csv has repeated column(s): domain");
-  });
-}
-
-test("lists every repeated column once", () => {
-  const p = join(tmp(), "a.csv");
-  writeFileSync(p, "domain,name,domain,name,domain,other\n1,2,3,4,5,6\n");
-  assert.throws(() => readRows(p), (e: Error) =>
-    e instanceof InputError && e.message === "a.csv has repeated column(s): domain, name");
-});
-
 for (const bad of ["", "   \n", "not,a\n"]) {
   test(`rejects empty or missing columns: ${JSON.stringify(bad)}`, () => {
     const p = join(tmp(), "in.csv");
