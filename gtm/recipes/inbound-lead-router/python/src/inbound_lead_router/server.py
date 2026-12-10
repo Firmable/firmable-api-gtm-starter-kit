@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import sys
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -134,16 +135,29 @@ def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="gtm-inbound-lead-router serve",
                                 description="Local example server: routes one lead per POST /route.")
     p.add_argument("--config", required=True, help="JSON configuration file")
-    p.add_argument("--max-credits-per-lead", type=float, required=True,
+    p.add_argument("--max-credits-per-lead", required=True,
                    help="credit limit for each request (each request gets a fresh budget)")
     p.add_argument("--port", type=int, default=8787, help="port on 127.0.0.1 (default: 8787)")
-    p.add_argument("--timeout", type=float, default=DEFAULT_TIMEOUT, help="seconds to wait for each API response")
+    p.add_argument("--timeout", default=str(DEFAULT_TIMEOUT), help="seconds to wait for each API response")
     return p
+
+
+def _number(flag: str, value: str) -> float:
+    """Parses a numeric flag. Rejects text, nan, inf and -inf, matching the TypeScript command line."""
+    try:
+        n = float(value)
+    except ValueError:
+        n = math.nan
+    if not math.isfinite(n):
+        raise ConfigError(f"{flag} must be a number, not '{value}'.")
+    return n
 
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     try:
+        args.max_credits_per_lead = _number("--max-credits-per-lead", args.max_credits_per_lead)
+        args.timeout = _number("--timeout", args.timeout)
         config = RECIPE.load_config(read_config(args.config))
         if args.max_credits_per_lead < 0:
             raise ConfigError("--max-credits-per-lead must be zero or more.")

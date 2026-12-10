@@ -217,3 +217,19 @@ def test_cli_rejects_bad_input(tmp_path):
     bad = tmp_path / "in.csv"
     bad.write_text("name\nAcme\nBeta\n")
     assert cli_main(RECIPE, ["--input", str(bad), "--config", str(F / "config.json"), "--out", str(tmp_path)]) == 2
+
+
+@pytest.mark.parametrize("flag", ["--max-credits", "--timeout"])
+@pytest.mark.parametrize("value", ["nan", "inf", "-inf"])
+def test_cli_rejects_non_finite_numbers(tmp_path, capsys, flag, value):
+    out = tmp_path / "out"
+    args = ["--input", str(F / "happy.input.csv"), "--config", str(F / "config.json"), "--out", str(out)]
+    assert cli_main(RECIPE, args + [f"{flag}={value}"]) == 2
+    assert f"error: {flag} must be a number, not '{value}'." in capsys.readouterr().err
+    assert not out.exists()
+
+
+@pytest.mark.parametrize("value", ["0", "10.5"])
+def test_cli_accepts_finite_credit_limits(tmp_path, value):
+    args = ["--input", str(F / "happy.input.csv"), "--config", str(F / "config.json"), "--out", str(tmp_path)]
+    assert cli_main(RECIPE, args + ["--max-credits", value]) == 0

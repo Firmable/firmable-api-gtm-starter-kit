@@ -6,7 +6,7 @@ from firmable_client import CreditBudget, FirmableClient
 from firmable_client.errors import (AuthenticationError, BudgetExceededError, ForbiddenError,
                                     InsufficientCreditsError, InvalidResponseError, NotFoundError,
                                     RateLimitedError, RedirectBlockedError, ServerError,
-                                    TransportTimeoutError, BadRequestError)
+                                    TransportTimeoutError, BadRequestError, UnexpectedStatusError)
 from firmable_client.testing import TEST_KEY, FixtureError, FixtureTransport, make_client
 
 
@@ -58,7 +58,7 @@ def test_fractional_reservation_adds_one_allowance_per_category():
 @pytest.mark.parametrize("status,cls", [
     (400, BadRequestError), (401, AuthenticationError), (402, InsufficientCreditsError),
     (403, ForbiddenError), (404, NotFoundError), (429, RateLimitedError), (500, ServerError),
-    (502, ServerError),
+    (502, ServerError), (504, ServerError),
 ])
 def test_status_mapping_and_no_retry(status, cls):
     resp = {"status": status, "json": {"error": {"code": "x_code", "message": "went wrong"}},
@@ -74,6 +74,21 @@ def test_status_mapping_and_no_retry(status, cls):
         assert info.value.charge_uncertain and client.budget.uncertain_requests == 1
     else:
         assert not info.value.charge_uncertain and client.budget.reserved == 0
+
+
+def test_unmapped_status_is_unexpected_and_charge_uncertain_only_when_billable():
+    resp = {"status": 418, "json": {"error": {"code": "teapot", "message": "short and stout"}}}
+    client, t = make_client({"exchanges": [ex("GET", "/company", resp)]})
+    with pytest.raises(UnexpectedStatusError) as info:
+        client.get_company(fqdn="acme.example")
+    assert len(t.sent) == 1  # never retried
+    assert info.value.status == 418 and info.value.charge_uncertain
+    assert client.budget.uncertain_requests == 1
+    client, _ = make_client({"exchanges": [ex("GET", "/decisions", resp)]})
+    with pytest.raises(UnexpectedStatusError) as info:
+        client.list_decision_tools()
+    assert info.value.status == 418 and not info.value.charge_uncertain
+    assert client.budget.uncertain_requests == 0
 
 
 def test_free_endpoint_5xx_is_not_charge_uncertain():
@@ -230,3 +245,45 @@ def test_decision_batch_reports_top_level_credits():
     client, _ = make_client({"exchanges": [ex("POST", "/decisions", resp)]})
     client.make_decision("is_b2b", {"records": [{"domain": "a.example"}, {"domain": "b.example"}]})
     assert client.budget.reported == 0.28
+
+
+def test_refused_reserve_leaves_state_unchanged_and_a_smaller_one_still_works():
+    b = CreditBudget(10)
+    b.reserve([("decision", 2.0)], "/decisions")  # holds 3: 2 credits plus the rounding allowance
+    before = (b.reserved, b.published, set(b._allowances))
+    assert before == (3.0, 2.0, {"decision"})
+    with pytest.raises(BudgetExceededError):
+        b.reserve([("company", 5.0), ("ai_adoption", 3.0)], "/company")  # needs 9, only 7 remain
+    assert (b.reserved, b.published, set(b._allowances)) == before
+    assert b.reserve([("ai_adoption", 1.0)], "/ai-adoption") == 2.0
+    assert b.reserved == 5.0 and b.published == 3.0 and b._allowances == {"decision", "ai_adoption"}
+
+
+def test_release_returns_a_hold_to_the_earlier_state():
+    b = CreditBudget(10)
+    b.reserve([("company", 1.0)], "/company")
+    earlier = (b.reserved, b.published)
+    hold = b.reserve([("company", 2.0)], "/company")
+    assert (b.reserved, b.published) == (3.0, 3.0)
+    b.release(hold, 2.0)
+    assert (b.reserved, b.published) == earlier
+
+
+def test_release_never_takes_reserved_below_zero():
+    b = CreditBudget(10)
+    hold = b.reserve([("company", 1.0)], "/company")
+    b.release(hold + 4.0, 5.0)
+    assert b.reserved == 0.0 and b.published == 0.0
+
+
+@pytest.mark.parametrize("limit", [float("nan"), float("inf"), float("-inf")])
+def test_credit_budget_rejects_non_finite_limit(limit):
+    with pytest.raises(ValueError, match="finite number"):
+        CreditBudget(limit)
+
+
+def test_credit_budget_still_rejects_negative_and_accepts_zero_and_none():
+    with pytest.raises(ValueError, match="zero or more"):
+        CreditBudget(-1)
+    assert CreditBudget(0).limit == 0
+    assert CreditBudget(None).limit is None

@@ -261,3 +261,24 @@ test("serve needs a limit and a key", async () => {
   delete process.env.FIRMABLE_API_KEY;
   assert.equal(await serveMain(["--config", join(F, "config.json"), "--max-credits-per-lead", "2"]), 2);
 });
+
+test("serve rejects non-finite or non-numeric limit and timeout", async () => {
+  process.env.FIRMABLE_API_KEY = "fbl_dev_test";
+  const realWrite = process.stderr.write.bind(process.stderr);
+  const lines: string[] = [];
+  process.stderr.write = ((chunk: string | Uint8Array): boolean => { lines.push(String(chunk)); return true; }) as typeof process.stderr.write;
+  try {
+    const base = ["--config", join(F, "config.json")];
+    for (const v of ["nan", "inf", "-inf", "abc"]) {
+      assert.equal(await serveMain([...base, "--max-credits-per-lead", v]), 2);
+      assert.ok(lines.some((l) => l.includes(`--max-credits-per-lead must be a number, not '${v}'.`)), v);
+    }
+    for (const v of ["nan", "inf", ""]) {
+      assert.equal(await serveMain([...base, "--max-credits-per-lead", "2", "--timeout", v]), 2);
+      assert.ok(lines.some((l) => l.includes(`--timeout must be a number, not '${v}'.`)), v);
+    }
+  } finally {
+    process.stderr.write = realWrite;
+    delete process.env.FIRMABLE_API_KEY;
+  }
+});

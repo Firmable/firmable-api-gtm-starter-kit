@@ -294,3 +294,15 @@ def test_serve_needs_limit_and_key(monkeypatch, capsys):
     monkeypatch.delenv("FIRMABLE_API_KEY", raising=False)
     assert serve_main(["--config", str(F / "config.json"), "--max-credits-per-lead", "2"]) == 2
     assert "FIRMABLE_API_KEY" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("flag, value", [("--max-credits-per-lead", "nan"), ("--max-credits-per-lead", "inf"),
+                                         ("--max-credits-per-lead", "-inf"), ("--max-credits-per-lead", "abc"),
+                                         ("--timeout", "nan"), ("--timeout", "inf"), ("--timeout", "")])
+def test_serve_rejects_non_finite_or_non_numeric_flags(monkeypatch, capsys, flag, value):
+    monkeypatch.setenv("FIRMABLE_API_KEY", "fbl_dev_test")
+    args = ["--config", str(F / "config.json")]
+    # The "=" form lets argparse accept a value such as -inf, which it would otherwise read as an option.
+    args += [f"{flag}={value}"] if flag == "--max-credits-per-lead" else ["--max-credits-per-lead", "2", f"{flag}={value}"]
+    assert serve_main(args) == 2
+    assert f"error: {flag} must be a number, not '{value}'." in capsys.readouterr().err

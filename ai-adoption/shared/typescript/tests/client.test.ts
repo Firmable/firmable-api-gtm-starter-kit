@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {
   AuthenticationError, BadRequestError, BudgetExceededError, CreditBudget, FirmableClient, ForbiddenError,
   InsufficientCreditsError, InvalidResponseError, NotFoundError, RateLimitedError, RedirectBlockedError,
-  ServerError, TransportTimeoutError,
+  ServerError, TransportTimeoutError, UnexpectedStatusError,
 } from "../src/index.js";
 import { FixtureError, FixtureTransport, TEST_KEY, makeClient } from "../src/testing.js";
 
@@ -53,7 +53,8 @@ test("fractional reservation adds one allowance per category", () => {
 });
 
 const cases: [number, Json][] = [[400, BadRequestError], [401, AuthenticationError], [402, InsufficientCreditsError],
-  [403, ForbiddenError], [404, NotFoundError], [429, RateLimitedError], [500, ServerError], [502, ServerError]];
+  [403, ForbiddenError], [404, NotFoundError], [429, RateLimitedError], [500, ServerError], [502, ServerError],
+  [504, ServerError]];
 for (const [status, cls] of cases) {
   test(`status ${status} maps to ${cls.name} and is not retried`, async () => {
     const resp = { status, json: { error: { code: "x_code", message: "went wrong" } }, headers: { "Retry-After": "3" } };
@@ -68,6 +69,23 @@ for (const [status, cls] of cases) {
     else { assert.ok(!err.chargeUncertain); assert.equal(client.budget.reserved, 0); }
   });
 }
+
+test("unmapped status is unexpected and charge-uncertain only when billable", async () => {
+  const resp = { status: 418, json: { error: { code: "teapot", message: "short and stout" } } };
+  const [billable, t] = makeClient({ exchanges: [ex("GET", "/company", resp)] });
+  const err: Json = await billable.getCompany({ fqdn: "acme.example" }).catch((e) => e);
+  assert.ok(err instanceof UnexpectedStatusError);
+  assert.equal(t.sent.length, 1);
+  assert.equal(err.status, 418);
+  assert.ok(err.chargeUncertain);
+  assert.equal(billable.budget.uncertainRequests, 1);
+  const [free] = makeClient({ exchanges: [ex("GET", "/decisions", resp)] });
+  const freeErr: Json = await free.listDecisionTools().catch((e) => e);
+  assert.ok(freeErr instanceof UnexpectedStatusError);
+  assert.equal(freeErr.status, 418);
+  assert.ok(!freeErr.chargeUncertain);
+  assert.equal(free.budget.uncertainRequests, 0);
+});
 
 test("free endpoint 5xx is not charge-uncertain", async () => {
   const [client] = makeClient({ exchanges: [ex("GET", "/decisions", { status: 503, text: "busy" })] });
@@ -208,4 +226,45 @@ test("decision batch reports top-level credits", async () => {
   const [client] = makeClient({ exchanges: [ex("POST", "/decisions", resp)] });
   await client.makeDecision("is_b2b", { records: [{ domain: "a.example" }, { domain: "b.example" }] });
   assert.equal(client.budget.reported, 0.28);
+});
+
+test("a refused reserve leaves state unchanged and a smaller one still works", () => {
+  const b = new CreditBudget(10);
+  const allowances = () => [...(b as unknown as { allowances: Set<string> }).allowances].sort();
+  b.reserve([["decision", 2]], "/decisions"); // holds 3: 2 credits plus the rounding allowance
+  assert.deepEqual([b.reserved, b.published, allowances()], [3, 2, ["decision"]]);
+  assert.throws(() => b.reserve([["company", 5], ["ai_adoption", 3]], "/company"), BudgetExceededError); // needs 9, only 7 remain
+  assert.deepEqual([b.reserved, b.published, allowances()], [3, 2, ["decision"]]);
+  assert.equal(b.reserve([["ai_adoption", 1]], "/ai-adoption"), 2);
+  assert.deepEqual([b.reserved, b.published, allowances()], [5, 3, ["ai_adoption", "decision"]]);
+});
+
+test("release returns a hold to the earlier state", () => {
+  const b = new CreditBudget(10);
+  b.reserve([["company", 1]], "/company");
+  const earlier = [b.reserved, b.published];
+  const hold = b.reserve([["company", 2]], "/company");
+  assert.deepEqual([b.reserved, b.published], [3, 3]);
+  b.release(hold, 2);
+  assert.deepEqual([b.reserved, b.published], earlier);
+});
+
+test("release never takes reserved below zero", () => {
+  const b = new CreditBudget(10);
+  const hold = b.reserve([["company", 1]], "/company");
+  b.release(hold + 4, 5);
+  assert.equal(b.reserved, 0);
+  assert.equal(b.published, 0);
+});
+
+test("CreditBudget rejects a non-finite limit", () => {
+  for (const limit of [NaN, Infinity, -Infinity]) {
+    assert.throws(() => new CreditBudget(limit), /finite number/);
+  }
+});
+
+test("CreditBudget still rejects a negative limit and accepts zero and null", () => {
+  assert.throws(() => new CreditBudget(-1), /zero or more/);
+  assert.equal(new CreditBudget(0).limit, 0);
+  assert.equal(new CreditBudget(null).limit, null);
 });

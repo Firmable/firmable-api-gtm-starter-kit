@@ -17,7 +17,7 @@ test = ["pytest>=8"]
 where = ["src"]
 
 [tool.setuptools.package-data]
-firmable_client = ["py.typed", "report.css"]
+firmable_client = ["py.typed"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -75,6 +75,7 @@ export function readRows(path: string, opts: { required?: string[]; anyOf?: stri
   if (text.charCodeAt(0) === 0xfeff) text = text.slice(1);
   if (!text.trim()) throw new InputError(`Input file is empty: ${name}`);
   let raw: unknown[];
+  const extraCellProblems = new Map<number, string>();
   const ext = extname(path).toLowerCase();
   if (ext === ".json") {
     let data: unknown;
@@ -92,9 +93,16 @@ export function readRows(path: string, opts: { required?: string[]; anyOf?: stri
     const table = parseCsv(text);
     if (!table.length) throw new InputError(`${name} has no header row.`);
     const header = table[0];
+    const names = header.map((h) => h.trim());
+    // Blank header names are ignored, like trailing empty columns in spreadsheet exports.
+    const repeated = [...new Set(names.filter((c, i) => c !== "" && names.indexOf(c) !== i))];
+    if (repeated.length) throw new InputError(`${name} has repeated column(s): ${repeated.join(", ")}`);
     const missing = required.filter((c) => !header.includes(c));
     if (missing.length) throw new InputError(`${name} is missing column(s): ${missing.join(", ")}`);
-    raw = table.slice(1).map((cells) => {
+    raw = table.slice(1).map((cells, idx) => {
+      if (cells.length > header.length && cells.slice(header.length).some((c) => c.trim() !== "")) {
+        extraCellProblems.set(idx + 1, `row ${idx + 1}: has ${cells.length} cells but the header has ${header.length}`);
+      }
       const o: Record<string, string> = {};
       header.forEach((h, idx) => { o[h] = idx < cells.length ? cells[idx] : ""; });
       return o;
@@ -109,6 +117,8 @@ export function readRows(path: string, opts: { required?: string[]; anyOf?: stri
   raw.forEach((item, idx) => {
     const n = idx + 1;
     if (!item || typeof item !== "object" || Array.isArray(item)) { problems.push(`row ${n}: is not an object`); return; }
+    const extraProblem = extraCellProblems.get(n);
+    if (extraProblem) problems.push(extraProblem);
     const row: Record<string, string> = {};
     for (const [k, v] of Object.entries(item as Record<string, unknown>)) row[k.trim()] = cellText(v);
     const rowId = row.row_id || `row-${n}`;

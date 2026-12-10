@@ -4,7 +4,7 @@ import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
-  InputError, Report, esc, findDuplicates, link, normaliseDomain, parseCsv, readRows, safeCell, safeUrl, writeCsv,
+  InputError, Report, esc, findDuplicates, link, normaliseDomain, parseCsv, readRows, safeCell, safeUrl, table, writeCsv,
 } from "../src/index.js";
 
 const tmp = () => mkdtempSync(join(tmpdir(), "gtm-"));
@@ -35,6 +35,35 @@ test("reports all problems", () => {
   writeFileSync(p, "row_id,domain\nx,acme.example\nx,\n");
   assert.throws(() => readRows(p, { required: ["domain"] }), (e: Error) =>
     e instanceof InputError && e.message.includes("repeats row 1") && e.message.includes("domain is empty"));
+});
+
+test("reports rows with extra cells", () => {
+  const p = join(tmp(), "a.csv");
+  writeFileSync(p, "domain,account_name\nacme.example,Acme, Inc\n");
+  assert.throws(() => readRows(p, { required: ["domain"] }), (e: Error) =>
+    e instanceof InputError && e.message.includes("row 1: has 3 cells but the header has 2"));
+});
+
+test("accepts trailing empty extra cells and short rows", () => {
+  const p = join(tmp(), "a.csv");
+  writeFileSync(p, "domain,account_name\nacme.example,Acme,,\nbeta.example\n");
+  assert.deepEqual(readRows(p, { required: ["domain"] }).map((r) => r.account_name), ["Acme", ""]);
+});
+
+for (const header of ["domain,domain", "domain, domain"]) {
+  test(`rejects repeated columns: ${JSON.stringify(header)}`, () => {
+    const p = join(tmp(), "a.csv");
+    writeFileSync(p, `${header}\na.example,b.example\n`);
+    assert.throws(() => readRows(p, { required: ["domain"] }), (e: Error) =>
+      e instanceof InputError && e.message === "a.csv has repeated column(s): domain");
+  });
+}
+
+test("lists every repeated column once", () => {
+  const p = join(tmp(), "a.csv");
+  writeFileSync(p, "domain,name,domain,name,domain,other\n1,2,3,4,5,6\n");
+  assert.throws(() => readRows(p), (e: Error) =>
+    e instanceof InputError && e.message === "a.csv has repeated column(s): domain, name");
 });
 
 for (const bad of ["", "   \n", "not,a\n"]) {
@@ -94,6 +123,24 @@ test("report escapes and loads nothing external", () => {
   assert.ok(!out.includes("<img") && out.includes("&lt;img"));
   assert.ok(!out.includes("<script"));
   assert.ok(!out.includes('src="http'));
+});
+
+test("table header cells have column scope and are escaped", () => {
+  const out = table(["Name", "<b>Domain</b>"], [["Acme", "acme.example"]]);
+  assert.ok(out.includes('<th scope="col">Name</th>'));
+  assert.ok(out.includes('<th scope="col">&lt;b&gt;Domain&lt;/b&gt;</th>'));
+  assert.ok(!out.includes("<th>") && !out.includes("<b>"));
+});
+
+test("report tables never emit a th without scope", () => {
+  const result = { mode: "test-fixture", generated_at: "t", input: { file: "x.csv", row_count: 1, config: {} },
+    coverage: [], errors: [{ row_id: "row-1", endpoint: "/company", message: "went wrong", status: 500 }], credits: {}, ledger: [] };
+  const r = new Report("T", "recipe", result);
+  r.addRequestSection("desc");
+  r.addStandardSections();
+  const out = r.render();
+  assert.ok(out.includes("<table>") && out.includes('<th scope="col">'));
+  assert.ok(!out.includes("<th>"));
 });
 
 for (const phone of ["+61 412 345 678", "+1 (415) 555 0100", "+6141234"]) {
