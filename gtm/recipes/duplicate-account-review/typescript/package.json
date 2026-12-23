@@ -2,7 +2,7 @@
   "name": "gtm-duplicate-account-review",
   "version": "0.1.0",
   "private": true,
-  "description": "GTM recipe: duplicate-account-review.",
+  "description": "GTM recipe: review candidate duplicate company pairs and classify each as likely duplicate, distinct or needing review.",
   "type": "module",
   "main": "dist/src/recipe.js",
   "bin": {

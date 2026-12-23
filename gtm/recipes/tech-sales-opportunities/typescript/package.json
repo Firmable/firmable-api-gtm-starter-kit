@@ -2,7 +2,7 @@
   "name": "gtm-tech-sales-opportunities",
   "version": "0.1.0",
   "private": true,
-  "description": "GTM recipe: tech-sales-opportunities.",
+  "description": "GTM recipe: match target technologies in Firmable Tech Intel with confidence, recency, observation dates and evidence.",
   "type": "module",
   "main": "dist/src/recipe.js",
   "bin": {

@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "gtm-ai-adoption-segmentation"
 version = "0.1.0"
-description = "GTM recipe: ai-adoption-segmentation."
+description = "GTM recipe: assign accounts to AI adoption campaign segments with the Firmable conditions that produced each result."
 requires-python = ">=3.11"
 dependencies = ["firmable-gtm-client"]
 

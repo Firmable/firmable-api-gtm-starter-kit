@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "gtm-account-change-monitor"
 version = "0.1.0"
-description = "GTM recipe: account-change-monitor."
+description = "GTM recipe: snapshot company, contact, Tech Intel and AI Adoption data and report what changed since the previous run."
 requires-python = ">=3.11"
 dependencies = ["firmable-gtm-client"]
 

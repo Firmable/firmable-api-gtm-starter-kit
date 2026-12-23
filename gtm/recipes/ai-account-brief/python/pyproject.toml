@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "gtm-ai-account-brief"
 version = "0.1.0"
-description = "GTM recipe: ai-account-brief."
+description = "GTM recipe: build a factual AI adoption brief for each account with Tech Intel, evidence and template discovery questions."
 requires-python = ">=3.11"
 dependencies = ["firmable-gtm-client"]
 

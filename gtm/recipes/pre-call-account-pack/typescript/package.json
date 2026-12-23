@@ -2,7 +2,7 @@
   "name": "gtm-pre-call-account-pack",
   "version": "0.1.0",
   "private": true,
-  "description": "GTM recipe: pre-call-account-pack.",
+  "description": "GTM recipe: assemble a sourced pre-call pack with company profile, selected contacts, Tech Intel, Decisions and optional AI Adoption.",
   "type": "module",
   "main": "dist/src/recipe.js",
   "bin": {

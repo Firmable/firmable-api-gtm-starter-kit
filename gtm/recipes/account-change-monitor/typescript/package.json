@@ -2,7 +2,7 @@
   "name": "gtm-account-change-monitor",
   "version": "0.1.0",
   "private": true,
-  "description": "GTM recipe: account-change-monitor.",
+  "description": "GTM recipe: snapshot company, contact, Tech Intel and AI Adoption data and report what changed since the previous run.",
   "type": "module",
   "main": "dist/src/recipe.js",
   "bin": {

@@ -2,7 +2,7 @@
   "name": "gtm-ai-adoption-segmentation",
   "version": "0.1.0",
   "private": true,
-  "description": "GTM recipe: ai-adoption-segmentation.",
+  "description": "GTM recipe: assign accounts to AI adoption campaign segments with the Firmable conditions that produced each result.",
   "type": "module",
   "main": "dist/src/recipe.js",
   "bin": {

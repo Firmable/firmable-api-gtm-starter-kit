@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "gtm-new-role-outreach"
 version = "0.1.0"
-description = "GTM recipe: new-role-outreach."
+description = "GTM recipe: find people whose new role, executive role or job change falls within an outreach window and fetch selected contacts."
 requires-python = ">=3.11"
 dependencies = ["firmable-gtm-client"]
 
