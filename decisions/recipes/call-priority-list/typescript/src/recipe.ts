@@ -69,14 +69,15 @@ export function loadConfig(raw: Json): Json {
     dm = buyer === null ? { seller } : { seller, buyer };
   }
   for (const key of ["check_reachability", "check_dnc"]) {
-    if (typeof (raw[key] ?? true) !== "boolean") throw new ConfigError(`${key} must be true or false.`);
+    if (raw[key] !== undefined && typeof raw[key] !== "boolean") throw new ConfigError(`${key} must be true or false.`);
   }
-  if (typeof (raw.with_reasoning ?? false) !== "boolean") throw new ConfigError("with_reasoning must be true or false.");
-  const bs = raw.batch_size ?? 100;
+  const { with_reasoning = false } = raw;
+  if (typeof with_reasoning !== "boolean") throw new ConfigError("with_reasoning must be true or false.");
+  const { batch_size: bs = 100 } = raw;
   if (!isInt(bs) || bs < 1 || bs > 100) throw new ConfigError("batch_size must be a whole number from 1 to 100.");
   return { target_seniorities: seniorities, target_departments: departments, decision_maker: dm,
     check_reachability: raw.check_reachability ?? true, check_dnc: raw.check_dnc ?? true,
-    with_reasoning: raw.with_reasoning ?? false, batch_size: bs };
+    with_reasoning, batch_size: bs };
 }
 
 export function readInput(path: string): Row[] {

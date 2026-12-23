@@ -70,9 +70,9 @@ export function loadConfig(raw: Json): Json {
     questions.push({ id: qid, label, tool, inputs });
   });
   for (const key of ["with_reasoning", "fetch_company"]) {
-    if (typeof (raw[key] ?? true) !== "boolean") throw new ConfigError(`${key} must be true or false.`);
+    if (raw[key] !== undefined && typeof raw[key] !== "boolean") throw new ConfigError(`${key} must be true or false.`);
   }
-  const bs = raw.batch_size ?? 100;
+  const { batch_size: bs = 100 } = raw;
   if (!isInt(bs) || bs < 1 || bs > 100) throw new ConfigError("batch_size must be a whole number from 1 to 100.");
   return { questions, with_reasoning: raw.with_reasoning ?? true, fetch_company: raw.fetch_company ?? true, batch_size: bs };
 }

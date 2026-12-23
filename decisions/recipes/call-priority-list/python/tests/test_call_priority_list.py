@@ -157,6 +157,10 @@ def test_plan_counts_unique_valid_people_per_tool():
     (lambda c: c.update(decision_maker={"buyer": "CFO"}), "decision_maker.seller must be text"),
     (lambda c: c.update(decision_maker={"seller": "Payroll", "budget": 5}), "decision_maker has unknown key"),
     (lambda c: c.update(check_dnc="yes"), "check_dnc must be true or false"),
+    (lambda c: c.update(batch_size=None), "batch_size must be a whole number from 1 to 100"),
+    (lambda c: c.update(check_dnc=None), "check_dnc must be true or false"),
+    (lambda c: c.update(check_reachability=None), "check_reachability must be true or false"),
+    (lambda c: c.update(with_reasoning=None), "with_reasoning must be true or false"),
     (lambda c: c.update(batch_size=200), "batch_size must be a whole number from 1 to 100"),
     (lambda c: c.update(colour="orange"), "Unknown configuration key"),
 ])

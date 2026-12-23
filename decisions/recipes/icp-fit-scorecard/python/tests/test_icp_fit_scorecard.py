@@ -134,6 +134,8 @@ def test_plan_counts_unique_valid_accounts_in_batches():
     (lambda c: c["tiers"][0]["when"].update(min_criteria_met=4), "icp.criteria has 3 criteria"),
     (lambda c: c["tiers"][1].update(id="tier_1"), "used twice"),
     (lambda c: c["tiers"][2].update(when={}), "at least one condition"),
+    (lambda c: c.update(batch_size=None), "batch_size must be a whole number from 1 to 100"),
+    (lambda c: c.update(with_reasoning=None), "with_reasoning must be true or false"),
     (lambda c: c.update(batch_size=0), "batch_size must be a whole number from 1 to 100"),
     (lambda c: c.update(colour="orange"), "Unknown configuration key"),
 ])

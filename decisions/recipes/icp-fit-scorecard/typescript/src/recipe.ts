@@ -120,11 +120,12 @@ export function loadConfig(raw: Json): Json {
   if (unknown.length) throw new ConfigError(`Unknown configuration key(s): ${unknown.join(", ")}`);
   if (!("icp" in raw)) throw new ConfigError("icp is required.");
   const icp = loadIcp(raw.icp);
-  if (typeof (raw.with_reasoning ?? true) !== "boolean") throw new ConfigError("with_reasoning must be true or false.");
-  const bs = raw.batch_size ?? 100;
+  const { with_reasoning = true } = raw;
+  if (typeof with_reasoning !== "boolean") throw new ConfigError("with_reasoning must be true or false.");
+  const { batch_size: bs = 100 } = raw;
   if (!isInt(bs) || bs < 1 || bs > 100) throw new ConfigError("batch_size must be a whole number from 1 to 100.");
   const tiers = loadTiers(raw.tiers, (icp.criteria ?? []).length);
-  return { icp, with_reasoning: raw.with_reasoning ?? true, batch_size: bs, tiers };
+  return { icp, with_reasoning, batch_size: bs, tiers };
 }
 
 export function readInput(path: string): Row[] {
