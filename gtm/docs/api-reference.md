@@ -2,7 +2,7 @@
 
 The recipes use seven endpoints of the Firmable developer REST API. This page summarises what the recipes rely on. The [Firmable documentation](https://docs.firmable.com) and its [OpenAPI file](https://docs.firmable.com/api-reference/openapi.json) are the source of truth.
 
-Base URL: `https://api.firmable.com`. Authentication: `Authorization: Bearer <key>`. Rate limit: 15 requests a second per key for each of these endpoints; over the limit the API returns `429` with a `retry-after` header.
+Base URL: `https://api.firmable.com`. Authentication: `Authorization: Bearer <key>`. Rate limits per key: 15 requests a second for `GET /company`, `GET /people`, `GET /tech-intel`, `GET /decisions`, `POST /decisions`, and `POST /ai-adoption`; 50 requests a second for every other endpoint (including `POST /people/search`). Over the limit the API returns `429` with a `retry-after` header.
 
 | Endpoint | Inputs the recipes use | Notes |
 | - | - | - |
