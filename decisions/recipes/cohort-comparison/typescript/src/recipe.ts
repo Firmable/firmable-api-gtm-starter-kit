@@ -77,11 +77,11 @@ export function loadConfig(raw: Json): Json {
     if (typeof label !== "string" || !label) throw new ConfigError(`questions[${i}].label must be text.`);
     questions.push({ id: qid, label, tool, inputs });
   });
-  const wr = raw.with_reasoning ?? false;
+  const { with_reasoning: wr = false } = raw;
   if (typeof wr !== "boolean") throw new ConfigError("with_reasoning must be true or false.");
-  const bs = raw.batch_size ?? 100;
+  const { batch_size: bs = 100 } = raw;
   if (!whole(bs) || bs < 1 || bs > 100) throw new ConfigError("batch_size must be a whole number from 1 to 100.");
-  const ma = raw.min_answered ?? 5;
+  const { min_answered: ma = 5 } = raw;
   if (!whole(ma) || ma < 1) throw new ConfigError("min_answered must be a whole number, 1 or more.");
   return { cohorts, questions, with_reasoning: wr, batch_size: bs, min_answered: ma };
 }

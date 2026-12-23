@@ -128,6 +128,10 @@ const bad: [(c: Json) => void, string][] = [
   [(c) => { c.target_departments = ["Finance", "Finance"]; }, "the same label twice"],
   [(c) => { c.decision_maker = { buyer: "CFO" }; }, "decision_maker.seller must be text"],
   [(c) => { c.check_dnc = "yes"; }, "check_dnc must be true or false"],
+  [(c) => { c.batch_size = null; }, "batch_size must be a whole number from 1 to 100"],
+  [(c) => { c.check_dnc = null; }, "check_dnc must be true or false"],
+  [(c) => { c.check_reachability = null; }, "check_reachability must be true or false"],
+  [(c) => { c.with_reasoning = null; }, "with_reasoning must be true or false"],
   [(c) => { c.batch_size = 200; }, "batch_size must be a whole number from 1 to 100"],
   [(c) => { c.colour = "orange"; }, "Unknown configuration key"],
 ];

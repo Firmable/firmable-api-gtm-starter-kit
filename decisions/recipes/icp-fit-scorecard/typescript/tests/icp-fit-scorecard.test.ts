@@ -103,6 +103,8 @@ const bad: [(c: Json) => void, string][] = [
   [(c) => { c.tiers[0].when.fit = "maybe"; }, "when.fit must be yes, no or unknown"],
   [(c) => { c.tiers[0].when.min_criteria_met = 4; }, "icp.criteria has 3 criteria"],
   [(c) => { c.tiers[1].id = "tier_1"; }, "used twice"],
+  [(c) => { c.batch_size = null; }, "batch_size must be a whole number from 1 to 100"],
+  [(c) => { c.with_reasoning = null; }, "with_reasoning must be true or false"],
   [(c) => { c.batch_size = 0; }, "batch_size must be a whole number from 1 to 100"],
   [(c) => { c.colour = "orange"; }, "Unknown configuration key"],
 ];
