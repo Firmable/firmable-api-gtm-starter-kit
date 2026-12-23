@@ -230,3 +230,16 @@ def test_decision_batch_reports_top_level_credits():
     client, _ = make_client({"exchanges": [ex("POST", "/decisions", resp)]})
     client.make_decision("is_b2b", {"records": [{"domain": "a.example"}, {"domain": "b.example"}]})
     assert client.budget.reported == 0.28
+
+
+def test_get_company_forwards_optional_country():
+    client, _ = make_client({
+        "exchanges": [
+            ex("GET", "/company", {"json": COMPANY}, {"fqdn": "acme.example", "country": "AU"}),
+            ex("GET", "/company", {"json": COMPANY}, {"fqdn": "acme.example"}),
+        ]
+    })
+    assert client.get_company(fqdn="acme.example", country="AU")["id"] == "f000000000001"
+    assert client.get_company(fqdn="acme.example", country="")["id"] == "f000000000001"
+    with pytest.raises(ValueError, match="exactly one"):
+        client.get_company(country="AU")
