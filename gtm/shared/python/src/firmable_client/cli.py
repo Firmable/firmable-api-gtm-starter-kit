@@ -61,8 +61,7 @@ def main(recipe: Recipe, argv: list[str] | None = None) -> int:
         print("error: set FIRMABLE_API_KEY to your developer API key (it starts with fbl_dev_).", file=sys.stderr)
         return 2
     if plan["reservation_upper_bound"] > args.max_credits:
-        print(f"\nNote: the upper bound ({plan['reservation_upper_bound']}) is above your limit "
-              f"({args.max_credits}). The run stops before any call that would pass the limit.")
+        print(f"\n{_limit_note(plan, args.max_credits)}")
 
     client = FirmableClient(api_key, budget=CreditBudget(args.max_credits), timeout=args.timeout)
     ctx = RunContext(client, config, rows)
@@ -71,8 +70,7 @@ def main(recipe: Recipe, argv: list[str] | None = None) -> int:
     paths = write_outputs(recipe, result, out_dir)
     c = result["credits"]
     print(f"\nDone. Report: {paths['html']}\nResults: {paths['csv']} and {paths['json']}")
-    print(f"Credits: published estimate {c['published_estimate_upper_bound']}, reported in responses "
-          f"{c['response_reported_credits']}, uncertain requests {c['requests_with_uncertain_charge']}.")
+    print(_credits_line(c))
     if ctx.errors:
         print(f"{len(ctx.errors)} error(s) recorded; see the report.")
     return 3 if ctx.stopped else 0
@@ -81,6 +79,16 @@ def main(recipe: Recipe, argv: list[str] | None = None) -> int:
 def _n(x: float) -> str:
     """Prints 3.0 as 3, matching the TypeScript command line."""
     return str(int(x)) if isinstance(x, float) and x.is_integer() else str(x)
+
+
+def _limit_note(plan: dict, limit: float) -> str:
+    return (f"Note: the upper bound ({_n(plan['reservation_upper_bound'])}) is above your limit "
+            f"({_n(limit)}). The run stops before any call that would pass the limit.")
+
+
+def _credits_line(credits: dict) -> str:
+    return (f"Credits: published estimate {_n(credits['published_estimate_upper_bound'])}, reported in responses "
+            f"{_n(credits['response_reported_credits'])}, uncertain requests {credits['requests_with_uncertain_charge']}.")
 
 
 def _print_plan(plan: dict) -> None:
