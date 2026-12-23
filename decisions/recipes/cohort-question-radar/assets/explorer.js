@@ -34,13 +34,14 @@
   function select(labelText, options, key) {
     var label = el("label", null, labelText);
     var s = el("select");
+    s.setAttribute("data-filter", key);
     options.forEach(function (o) {
       var opt = el("option", null, o[1]);
       opt.value = o[0];
       s.appendChild(opt);
     });
     s.value = state[key];
-    s.addEventListener("change", function () { state[key] = s.value; draw(); });
+    s.addEventListener("change", function () { state[key] = s.value; draw(key); });
     label.appendChild(s);
     return label;
   }
@@ -221,11 +222,15 @@
     });
   }
 
-  function draw() {
+  function draw(focusKey) {
     drawFilters();
     drawBars();
     drawMatrix();
     drawDrill();
+    if (focusKey) {
+      var next = filters.querySelector('select[data-filter="' + focusKey + '"]');
+      if (next) next.focus();
+    }
   }
   draw();
 })();

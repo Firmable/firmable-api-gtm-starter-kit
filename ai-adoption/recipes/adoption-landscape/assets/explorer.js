@@ -20,9 +20,10 @@
   function shown(v) { return v === null || v === undefined ? "not returned" : String(v); }
   function pctText(v) { return v === null || v === undefined ? "-" : String(v) + "%"; }
 
-  function select(labelText, options, current, onChange) {
+  function select(labelText, options, current, onChange, key) {
     var label = el("label", null, labelText);
     var s = el("select");
+    if (key) s.setAttribute("data-filter", key);
     options.forEach(function (o) {
       var opt = el("option", null, o[1]);
       opt.value = o[0];
@@ -170,7 +171,7 @@
     var opts = [["", "Any value"]].concat(dist.values.map(function (v) { return [v.value, v.value]; }));
     opts.push(["__none__", "No value"]);
     var ctl = el("div", "ex-controls");
-    ctl.appendChild(select("Filter by " + areaName(), opts, state.value, function (v) { state.value = v; draw(); }));
+    ctl.appendChild(select("Filter by " + areaName(), opts, state.value, function (v) { state.value = v; draw("value"); }, "value"));
     box.appendChild(ctl);
     var list = (data.companies || []).filter(function (c) {
       if (!inGroup(c, b)) return false;
@@ -194,18 +195,18 @@
     return box;
   }
 
-  function draw() {
+  function draw(focusKey) {
     clear(root);
     var b = blocks[state.group] || blocks[0];
     var ctl = el("div", "ex-controls");
     ctl.appendChild(select("Group", blocks.map(function (x, i) { return [String(i), x.group + " (" + x.companies + ")"]; }),
-      String(state.group), function (v) { state.group = Number(v); state.value = ""; state.company = null; draw(); }));
+      String(state.group), function (v) { state.group = Number(v); state.value = ""; state.company = null; draw("group"); }, "group"));
     var areaOpts = [["overall", "Overall level"]].concat(dims.map(function (d) { return [d, d]; }));
     areaOpts.push(["momentum", "Momentum"]);
-    ctl.appendChild(select("Measure", areaOpts, state.area, function (v) { state.area = v; state.value = ""; draw(); }));
+    ctl.appendChild(select("Measure", areaOpts, state.area, function (v) { state.area = v; state.value = ""; draw("area"); }, "area"));
     if (state.area !== "overall" && state.area !== "momentum") {
       ctl.appendChild(select("Show", [["level", "Level"], ["observability", "Observability"]], state.facet,
-        function (v) { state.facet = v; state.value = ""; draw(); }));
+        function (v) { state.facet = v; state.value = ""; draw("facet"); }, "facet"));
     }
     root.appendChild(ctl);
     root.appendChild(el("h3", null, b.group + ": " + areaName()));
@@ -218,6 +219,10 @@
     root.appendChild(el("h3", null, "Companies"));
     root.appendChild(companyList(b));
     root.appendChild(el("p", "muted", "Counts describe this cohort only. Levels are shown as returned and are not ranked."));
+    if (focusKey) {
+      var next = root.querySelector('select[data-filter="' + focusKey + '"]');
+      if (next) next.focus();
+    }
   }
 
   draw();
