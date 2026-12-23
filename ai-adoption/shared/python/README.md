@@ -5,6 +5,8 @@ The shared Python library behind every recipe in the `ai-adoption` folder. It is
 | Module | What it does |
 | - | - |
 | `client.py` | Calls the Firmable developer REST API at `https://api.firmable.com`. Bearer key, explicit timeouts, no automatic retries, redirects refused, one response reused for identical requests in a run. |
+| `errors.py` | Maps HTTP status codes to structured errors that record the endpoint, status and whether a failed request may have incurred a charge. |
+| `transport.py` | Defines the transport interface and a standard-library HTTP transport that refuses redirects and sets a timeout on every request. |
 | `budget.py` | Checks every request against the run's credit limit before it is sent. |
 | `ledger.py` | Records every request and response without the key. |
 | `pricing.py` | Published prices, dated, in one place. |
