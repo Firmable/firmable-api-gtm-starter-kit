@@ -1,5 +1,6 @@
 import csv
 import json
+import socket
 import threading
 import urllib.error
 import urllib.request
@@ -11,7 +12,7 @@ from firmable_client.errors import ConfigError
 from firmable_client.testing import fixtures_dir, make_client, run_with_fixtures
 from inbound_lead_router.cli import main as recipe_cli
 from inbound_lead_router.recipe import RECIPE, load_config, plan
-from inbound_lead_router.server import MAX_BODY, handle_request, make_server
+from inbound_lead_router.server import HOST, MAX_BODY, handle_request, make_server
 from inbound_lead_router.server import main as serve_main
 
 F = fixtures_dir("inbound-lead-router")
@@ -294,3 +295,16 @@ def test_serve_needs_limit_and_key(monkeypatch, capsys):
     monkeypatch.delenv("FIRMABLE_API_KEY", raising=False)
     assert serve_main(["--config", str(F / "config.json"), "--max-credits-per-lead", "2"]) == 2
     assert "FIRMABLE_API_KEY" in capsys.readouterr().err
+
+
+def test_serve_port_in_use(monkeypatch, capsys):
+    monkeypatch.setenv("FIRMABLE_API_KEY", "fbl_dev_example")
+    with socket.socket() as listener:
+        listener.bind((HOST, 0))
+        listener.listen()
+        port = listener.getsockname()[1]
+        assert serve_main(["--config", str(F / "config.json"), "--max-credits-per-lead", "2",
+                           "--port", str(port)]) == 2
+    lines = capsys.readouterr().err.splitlines()
+    assert len(lines) == 1
+    assert lines[0].startswith(f"error: could not listen on {HOST}:{port}: ")

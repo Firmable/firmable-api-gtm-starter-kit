@@ -18,6 +18,7 @@
  * Node standard library only.
  */
 import { createServer, IncomingMessage, Server, ServerResponse } from "node:http";
+import { once } from "node:events";
 import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { ConfigError, CreditBudget, DEFAULT_TIMEOUT, FirmableClient, Json, Row, RunContext, readConfig } from "firmable-gtm-client";
@@ -137,8 +138,11 @@ export async function serveMain(argv: string[]): Promise<number> {
       };
       if (k === "--config") configPath = next();
       else if (k === "--max-credits-per-lead") limit = num(next());
-      else if (k === "--port") port = num(next());
-      else if (k === "--timeout") timeout = num(next());
+      else if (k === "--port") {
+        const value = next();
+        if (!/^[0-9]+$/.test(value)) throw new ConfigError(`--port must be a whole number, not '${value}'.`);
+        port = Number(value);
+      } else if (k === "--timeout") timeout = num(next());
       else if (k === "--help" || k === "-h") { process.stdout.write(USAGE); return 0; }
       else throw new ConfigError(`Unknown argument: ${k}`);
     }
@@ -162,7 +166,13 @@ export async function serveMain(argv: string[]): Promise<number> {
   }
   const perLead = limit;
   const server = makeServer(config, () => new FirmableClient(apiKey, { budget: new CreditBudget(perLead), timeout }));
-  await new Promise<void>((resolve) => server.listen(port, HOST, resolve));
+  try {
+    server.listen(port, HOST);
+    await once(server, "listening");
+  } catch (e) {
+    process.stderr.write(`error: could not listen on ${HOST}:${port}: ${(e as Error).message}\n`);
+    return 2;
+  }
   const addr = server.address();
   const bound = typeof addr === "object" && addr ? addr.port : port;
   console.log(`Routing leads at http://${HOST}:${bound}/route (local example, not a production service). ` +

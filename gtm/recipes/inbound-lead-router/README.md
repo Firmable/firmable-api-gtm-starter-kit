@@ -166,6 +166,8 @@ curl -sS -X POST http://127.0.0.1:8787/route -H "Content-Type: application/json"
 - The answer is the same row object a batch run writes to `results.json`, including status, queue, rules and flags. The request ledger is not included. Request headers and the key are never sent back.
 - With the example configuration, one lead can cost up to 2.08 credits: 1 for the company, 0.08 for `is_icp_fit` with reasoning, and 1 for the person. The budget check also holds a 1-credit allowance for fractional Decisions charges, so `--max-credits-per-lead 3.08` lets every call through. A lower limit stops the lead before the call that would pass it, and the lead gets status `error`.
 
+The server exits with code 0 on Ctrl+C and 2 for an invalid argument, a missing API key or a port it cannot use.
+
 The `serve` subcommand does not change the batch command line. Without `serve`, the command runs in plan mode by default, and `--live` still needs `--max-credits` and the key.
 
 ## Estimated cost

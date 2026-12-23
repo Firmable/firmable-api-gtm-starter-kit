@@ -164,7 +164,11 @@ def main(argv: list[str] | None = None) -> int:
     def factory() -> FirmableClient:
         return FirmableClient(api_key, budget=CreditBudget(limit), timeout=timeout)
 
-    server = make_server(config, factory, args.port)
+    try:
+        server = make_server(config, factory, args.port)
+    except OSError as e:
+        print(f"error: could not listen on {HOST}:{args.port}: {e.strerror or e}", file=sys.stderr)
+        return 2
     host, port = server.server_address[:2]
     print(f"Routing leads at http://{host}:{port}/route (local example, not a production service). "
           f"Each lead may use up to {limit} credits. Press Ctrl+C to stop.")
