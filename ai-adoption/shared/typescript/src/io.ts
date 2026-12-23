@@ -129,7 +129,7 @@ export function readConfig(path: string): Record<string, unknown> {
   if (!existsSync(path) || !statSync(path).isFile()) throw new ConfigError(`Config file not found: ${path}`);
   let data: unknown;
   try {
-    data = JSON.parse(readFileSync(path, "utf-8"));
+    data = JSON.parse(readFileSync(path, "utf-8").replace(/^\uFEFF/, ""));
   } catch (e) {
     throw new ConfigError(`${name} is not valid JSON: ${(e as Error).message}`);
   }
