@@ -118,7 +118,7 @@ test("enriched CSV keeps input columns and order", async () => {
   await run("happy", { out });
   const table = parseCsv(readFileSync(join(out, "results.csv"), "utf-8"));
   const header = table[0];
-  const source = readFileSync(join(F, "happy.input.csv"), "utf-8").split("\n")[0].split(",");
+  const source = readFileSync(join(F, "happy.input.csv"), "utf-8").split(/\r?\n/)[0].split(",");
   assert.deepEqual(header.slice(0, source.length), source);
   assert.deepEqual(header.slice(-8), ["enrichment_status", "enrichment_reason", "company_match", "person_match",
     "fields_filled", "fields_overwritten", "conflicts", "duplicate_of"]);
