@@ -70,10 +70,12 @@ export class FirmableClient {
     this.clock = opts.clock ?? (() => performance.now() / 1000);
   }
 
-  /** GET /company with one identifier: fqdn, id, abn, website, ln_slug or ln_url. */
+  /** GET /company with one identifier (fqdn, id, abn, website, ln_slug or ln_url) and optional country. */
   getCompany(identifier: Record<string, string>): Promise<Json> {
-    oneIdentifier(identifier, COMPANY_IDS, "company");
-    return this.call("GET", "/company", { query: identifier, parts: pricing.estimateCompany(), check: validate.company });
+    const { country, ...id } = identifier;
+    oneIdentifier(id, COMPANY_IDS, "company");
+    const query = country ? { ...id, country } : id;
+    return this.call("GET", "/company", { query, parts: pricing.estimateCompany(), check: validate.company });
   }
 
   /** GET /people with one identifier: id, work_email, personal_email, ln_slug or ln_url. */

@@ -55,10 +55,13 @@ class FirmableClient:
 
     # ----- endpoints -------------------------------------------------------------------------
 
-    def get_company(self, **identifier: str) -> dict[str, Any]:
-        """GET /company with one identifier: fqdn, id, abn, website, ln_slug or ln_url."""
+    def get_company(self, *, country: str | None = None, **identifier: str) -> dict[str, Any]:
+        """GET /company with one identifier (fqdn, id, abn, website, ln_slug or ln_url) and optional country."""
         _one_identifier(identifier, {"id", "fqdn", "abn", "website", "ln_slug", "ln_url"}, "company")
-        return self._call("GET", "/company", query=identifier, parts=pricing.estimate_company(),
+        query = dict(identifier)
+        if country:
+            query["country"] = country
+        return self._call("GET", "/company", query=query, parts=pricing.estimate_company(),
                           check=validate.company)
 
     def get_person(self, **identifier: str) -> dict[str, Any]:
