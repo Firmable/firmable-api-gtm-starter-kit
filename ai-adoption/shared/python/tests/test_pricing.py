@@ -1,93 +1,67 @@
-import pytest
-
 from firmable_client.pricing import (
+    estimate_ai_adoption,
     estimate_company,
-    estimate_company_search,
-    estimate_contact_enrich,
-    estimate_domain_search,
-    estimate_people_search,
+    estimate_decision,
     estimate_person,
-    estimate_published,
-    estimate_technologies,
+    estimate_tech_intel_page,
     reservation_for,
     round4,
     total,
 )
 
 
-@pytest.mark.parametrize(
-    ("value", "expected"),
-    [(1.23456, 1.2346), (1.23454, 1.2345), (2.5, 2.5)],
-)
-def test_round4(value, expected):
-    assert round4(value) == expected
-
-
-@pytest.mark.parametrize(
-    ("endpoint", "expected"),
-    [
-        ("company", 1.0),
-        ("person", 1.5),
-        ("domain_search", 0.4),
-        ("company_search", 0.2),
-        ("people_search", 0.2),
-        ("contact_enrich", 0.5),
-        ("technologies", 1.0),
-    ],
-)
-def test_estimate_published_known_endpoints(endpoint, expected):
-    assert estimate_published(endpoint) == expected
-
-
-def test_estimate_published_unknown_endpoint():
-    assert estimate_published("unknown") == 1.0
+def test_round4_rounds_half_away_from_zero():
+    assert round4(2.5) == 2.5
+    assert round4(0.00005) == 0.0001
+    assert round4(-0.00005) == -0.0001
 
 
 def test_estimate_company_and_person():
-    assert estimate_company() == 1.0
-    assert estimate_person() == 1.5
+    assert estimate_company() == [("company", 1.0)]
+    assert estimate_person() == [("person", 1.0)]
 
 
-def test_estimate_domain_search():
-    assert estimate_domain_search(0) == 0.0
-    assert estimate_domain_search(1) == 0.4
-    assert estimate_domain_search(3) == 1.2
+def test_estimate_decision():
+    assert estimate_decision(10, True) == [("decision", 0.8)]
+    assert estimate_decision(25, False) == [("decision", 1.0)]
 
 
-def test_estimate_company_search():
-    assert estimate_company_search(0) == 0.2
-    assert estimate_company_search(5) == 1.2
+def test_estimate_ai_adoption():
+    assert estimate_ai_adoption(3, False) == [("ai_adoption", 0.6)]
+    assert estimate_ai_adoption(3, True) == [("ai_adoption_evidence", 9.0)]
 
 
-def test_estimate_people_search():
-    assert estimate_people_search(0) == 0.2
-    assert estimate_people_search(10) == 2.2
-
-
-def test_estimate_contact_enrich():
-    assert estimate_contact_enrich(0) == 0.0
-    assert estimate_contact_enrich(2) == 1.0
-
-
-def test_estimate_technologies():
-    assert estimate_technologies() == 1.0
-
-
-@pytest.mark.parametrize(
-    ("endpoint", "count", "expected"),
-    [
-        ("company", 0, 2.0),
-        ("domain_search", 2, 1.8),
-        ("company_search", 5, 2.2),
-        ("people_search", 10, 3.2),
-        ("contact_enrich", 2, 2.0),
-        ("technologies", 0, 2.0),
-        ("unknown", 5, 6.4),
-    ],
-)
-def test_reservation_for(endpoint, count, expected):
-    assert reservation_for(endpoint, count) == expected
+def test_estimate_tech_intel_page():
+    assert estimate_tech_intel_page(True, True) == [
+        ("tech_intel", 5.0),
+        ("tech_intel_evidence", 0.2),
+    ]
+    assert estimate_tech_intel_page(False, False) == []
 
 
 def test_total():
-    assert total(0.1, 0.2) == 0.3
+    assert total(estimate_tech_intel_page(True, True)) == 5.2
+    assert total([]) == 0.0
+
+
+def test_reservation_for_without_fractional_category():
+    assert reservation_for([estimate_company()]) == 1.0
+
+
+def test_reservation_for_adds_one_allowance_per_category():
+    assert reservation_for(
+        [estimate_decision(25, False), estimate_decision(25, False)]
+    ) == 3.0
+
+
+def test_reservation_for_zero_value_part_adds_no_allowance():
+    assert reservation_for([estimate_decision(0, False)]) == 0.0
+
+
+def test_reservation_for_tech_intel_evidence():
+    assert reservation_for(
+        [
+            estimate_tech_intel_page(True, True),
+            estimate_tech_intel_page(False, True),
+        ]
+    ) == 6.4
