@@ -34,7 +34,7 @@ Run these from the folder you changed. All four must pass. CI runs the same comm
 
 ## Adding a recipe
 
-Add a recipe to the folder whose API it uses most. Copy the structure of an existing recipe in that folder, such as `gtm/recipes/account-qualification` or `decisions/recipes/company-fact-brief`. See that folder's `docs/architecture.md` and `docs/testing.md`. Add the recipe to the folder's `requirements-dev.txt`, its `tsconfig.json` references and the table in its README, and update the recipe count in the root README.
+Add a recipe to the folder whose API it uses most. Copy the structure of an existing recipe in that folder, such as `gtm/recipes/account-qualification` or `decisions/recipes/company-fact-brief`. See that folder's `docs/architecture.md` and `docs/testing.md`. Add a `tests/fixtures/<name>/` folder, keep the console script name in `python/pyproject.toml` identical to the `bin` name in `typescript/package.json`, add the recipe to the folder's `requirements-dev.txt`, its `tsconfig.json` references and the table in its README, and update the recipe counts in the root README (banner alt text, Folders table and repository layout tree).
 
 ## Writing style
 
