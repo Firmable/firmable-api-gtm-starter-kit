@@ -140,6 +140,8 @@ def test_plan_counts_unique_valid_identifiers():
 @pytest.mark.parametrize("mutate,message", [
     (lambda c: c.update(teams=[]), "teams must be a non-empty list"),
     (lambda c: c["rules"][0].update(team="nobody"), "team must be one of the team ids"),
+    (lambda c: c["rules"][0].update(team=[]), "team must be one of the team ids"),
+    (lambda c: c["rules"][0].update(team={}), "team must be one of the team ids"),
     (lambda c: c["rules"][1].update(id="public_sector"), "used twice"),
     (lambda c: c["rules"][1].update(when={}), "at least one condition"),
     (lambda c: c["rules"][1]["when"].update(colour=["red"]), "unknown key"),
@@ -149,6 +151,8 @@ def test_plan_counts_unique_valid_identifiers():
     (lambda c: c["rules"].pop(0), "is not used by any rule"),
     (lambda c: c.update(overlap="random"), "overlap must be"),
     (lambda c: c.update(default_team="nobody"), "default_team must be"),
+    (lambda c: c.update(default_team=[]), "default_team must be null or one of the team ids"),
+    (lambda c: c.update(default_team={}), "default_team must be null or one of the team ids"),
     (lambda c: c["teams"][0].update(id="1team"), "must start with a lower-case letter"),
     (lambda c: c.update(colour="orange"), "unknown key"),
 ])

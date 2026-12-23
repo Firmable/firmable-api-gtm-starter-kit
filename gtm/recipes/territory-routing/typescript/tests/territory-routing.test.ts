@@ -135,6 +135,8 @@ test("plan counts unique valid identifiers", () => {
 const bad: [(c: Json) => void, string][] = [
   [(c) => { c.teams = []; }, "teams must be a non-empty list"],
   [(c) => { c.rules[0].team = "nobody"; }, "team must be one of the team ids"],
+  [(c) => { c.rules[0].team = []; }, "team must be one of the team ids"],
+  [(c) => { c.rules[0].team = {}; }, "team must be one of the team ids"],
   [(c) => { c.rules[1].id = "public_sector"; }, "used twice"],
   [(c) => { c.rules[1].when = {}; }, "at least one condition"],
   [(c) => { c.rules[1].when.colour = ["red"]; }, "unknown key"],
@@ -144,6 +146,8 @@ const bad: [(c: Json) => void, string][] = [
   [(c) => { c.rules.shift(); }, "is not used by any rule"],
   [(c) => { c.overlap = "random"; }, "overlap must be"],
   [(c) => { c.default_team = "nobody"; }, "default_team must be"],
+  [(c) => { c.default_team = []; }, "default_team must be null or one of the team ids"],
+  [(c) => { c.default_team = {}; }, "default_team must be null or one of the team ids"],
   [(c) => { c.teams[0].id = "1team"; }, "must start with a lower-case letter"],
   [(c) => { c.colour = "orange"; }, "unknown key"],
 ];

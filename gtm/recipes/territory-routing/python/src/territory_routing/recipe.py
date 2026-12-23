@@ -186,7 +186,7 @@ def load_config(raw: dict[str, Any]) -> dict[str, Any]:
             raise ConfigError(f"rules[{i}].id {rid!r} is used twice.")
         rule_ids.add(rid)
         team = r.get("team")
-        if team not in team_ids:
+        if not isinstance(team, str) or team not in team_ids:
             raise ConfigError(f"rules[{i}].team must be one of the team ids.")
         label = r.get("label", rid)
         if not isinstance(label, str):
@@ -202,7 +202,7 @@ def load_config(raw: dict[str, Any]) -> dict[str, Any]:
     if overlap not in ("first_match", "review"):
         raise ConfigError("overlap must be first_match or review.")
     default_team = raw.get("default_team")
-    if default_team is not None and default_team not in team_ids:
+    if default_team is not None and (not isinstance(default_team, str) or default_team not in team_ids):
         raise ConfigError("default_team must be null or one of the team ids.")
     with_reasoning = raw.get("with_reasoning", True)
     if not isinstance(with_reasoning, bool):
