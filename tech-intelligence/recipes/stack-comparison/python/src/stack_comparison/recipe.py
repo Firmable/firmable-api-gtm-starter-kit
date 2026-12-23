@@ -65,7 +65,7 @@ def load_config(raw: dict[str, Any]) -> dict[str, Any]:
     if not isinstance(with_evidence, bool):
         raise ConfigError("with_evidence must be true or false.")
     level = raw.get("level", "product")
-    if level not in LEVEL_FIELDS:
+    if not isinstance(level, str) or level not in LEVEL_FIELDS:
         raise ConfigError("level must be product or category.")
     return {"max_pages": max_pages, "with_evidence": with_evidence, "level": level}
 

@@ -149,6 +149,8 @@ const bad: [(c: Json) => void, string][] = [
   [(c) => { c.max_pages = 2.5; }, "max_pages must be a whole number"],
   [(c) => { c.with_evidence = 1; }, "with_evidence must be true or false"],
   [(c) => { c.level = "vendor"; }, "level must be product or category"],
+  [(c) => { c.level = []; }, "level must be product or category"],
+  [(c) => { c.level = {}; }, "level must be product or category"],
   [(c) => { c.colour = "orange"; }, "Unknown configuration key"],
 ];
 for (const [mutate, message] of bad) {

@@ -188,6 +188,8 @@ def test_plan_counts_unique_companies_and_pages():
     (lambda c: c.update(max_pages=2.5), "max_pages must be a whole number"),
     (lambda c: c.update(with_evidence=1), "with_evidence must be true or false"),
     (lambda c: c.update(level="vendor"), "level must be product or category"),
+    (lambda c: c.update(level=[]), "level must be product or category"),
+    (lambda c: c.update(level={}), "level must be product or category"),
     (lambda c: c.update(colour="orange"), "Unknown configuration key"),
 ])
 def test_invalid_config(mutate, message):
