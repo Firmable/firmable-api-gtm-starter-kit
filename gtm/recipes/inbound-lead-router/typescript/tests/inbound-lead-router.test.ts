@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { AddressInfo } from "node:net";
+import { AddressInfo, createServer } from "node:net";
 import { ConfigError, main as cliMain, Json } from "firmable-gtm-client";
 import { fixturesDir, makeClient, runWithFixtures } from "firmable-gtm-client/testing";
 import { RECIPE, loadConfig, plan } from "../src/recipe.js";
@@ -260,4 +260,35 @@ test("serve needs a limit and a key", async () => {
   assert.equal(await serveMain(["--config", join(F, "config.json")]), 2);
   delete process.env.FIRMABLE_API_KEY;
   assert.equal(await serveMain(["--config", join(F, "config.json"), "--max-credits-per-lead", "2"]), 2);
+});
+
+test("serve reports an occupied port without a stack trace", async (t) => {
+  const listener = createServer();
+  await new Promise<void>((resolve) => listener.listen(0, HOST, resolve));
+  const port = (listener.address() as AddressInfo).port;
+  const previous = process.env.FIRMABLE_API_KEY;
+  process.env.FIRMABLE_API_KEY = "fbl_dev_example";
+  let stderr = "";
+  t.mock.method(process.stderr, "write", (text: string) => { stderr += text; return true; });
+  try {
+    assert.equal(await serveMain(["--config", join(F, "config.json"), "--max-credits-per-lead", "2",
+      "--port", String(port)]), 2);
+    assert.ok(stderr.startsWith(`error: could not listen on ${HOST}:${port}: `));
+    assert.equal(stderr.trim().split("\n").length, 1);
+  } finally {
+    if (previous === undefined) delete process.env.FIRMABLE_API_KEY;
+    else process.env.FIRMABLE_API_KEY = previous;
+    listener.close();
+  }
+});
+
+test("serve requires decimal digits for the port", async (t) => {
+  let stderr = "";
+  t.mock.method(process.stderr, "write", (text: string) => { stderr += text; return true; });
+  for (const port of ["1e3", "8787.5", "0x1F"]) {
+    stderr = "";
+    assert.equal(await serveMain(["--config", join(F, "config.json"), "--max-credits-per-lead", "2",
+      "--port", port]), 2);
+    assert.equal(stderr, `error: --port must be a whole number, not '${port}'.\n`);
+  }
 });
