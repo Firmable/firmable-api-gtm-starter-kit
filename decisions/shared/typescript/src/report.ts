@@ -18,7 +18,7 @@ header h1{margin:6px 0 0;font-size:24px;font-weight:800;letter-spacing:-.5px}
 header .meta{color:#C9CCD3;font-size:13px}
 main{max-width:1100px;margin:0 auto;padding:20px 16px 48px}
 section{background:#fff;border-radius:14px;box-shadow:0 1px 8px rgba(24,29,39,.07);border-top:3px solid var(--ember);padding:18px 20px;margin:0 0 18px;overflow-wrap:break-word}
-.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:1.2px;font-weight:700;color:var(--ember);margin:0 0 4px}
+.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:1.2px;font-weight:700;color:var(--deep);margin:0 0 4px}
 h2{margin:0 0 10px;font-size:19px;font-weight:800;letter-spacing:-.3px}
 h3{margin:0 0 6px;font-size:16px;font-weight:700}
 p{margin:0 0 8px}
@@ -49,10 +49,10 @@ ul{margin:4px 0 8px;padding-left:20px}
 details{margin:6px 0}
 summary{cursor:pointer;color:var(--deep);font-weight:600;font-size:14px}
 pre{background:#0F131B;color:#E6E8EC;padding:12px;border-radius:10px;overflow:auto;max-height:420px;font-size:12px;line-height:1.45;white-space:pre-wrap;word-break:break-word}
-a{color:var(--ember)}
+a{color:var(--deep)}
 .kv{table-layout:fixed}
 .kv td{overflow-wrap:anywhere}
-.kv td:first-child{color:var(--muted);width:34%}
+.kv th[scope=row]{color:var(--muted);width:34%;font-size:inherit;text-transform:none;letter-spacing:0;font-weight:400;white-space:normal}
 .card-head>div{min-width:0;overflow-wrap:anywhere}
 footer{max-width:1100px;margin:0 auto;padding:0 16px 32px;color:var(--muted);font-size:12px}
 `;
@@ -99,7 +99,7 @@ const cell = (c: unknown): string => (c instanceof Raw ? c.html : esc(c));
 
 export function kv(pairs: [string, unknown][]): string {
   const value = (v: unknown): string => (v instanceof Raw ? v.html : v === null || v === undefined || v === "" ? MISSING : esc(v));
-  return `<table class="kv">${pairs.map(([k, v]) => `<tr><td>${esc(k)}</td><td>${value(v)}</td></tr>`).join("")}</table>`;
+  return `<table class="kv">${pairs.map(([k, v]) => `<tr><th scope="row">${esc(k)}</th><td>${value(v)}</td></tr>`).join("")}</table>`;
 }
 
 export function table(headers: string[], rows: unknown[][]): string {
