@@ -57,6 +57,8 @@ Then follow that folder's README. Each folder installs on its own, with its own 
 
 Every run is plan mode unless you add `--live`. Plan mode checks the input and configuration and shows the calls and the most credits a live run could use. It makes no API call and needs no key.
 
+JSON configuration files may be saved as UTF-8 with or without a byte order mark (BOM).
+
 | | Plan mode (default) | Live mode |
 | - | - | - |
 | Calls the API | No | Yes |

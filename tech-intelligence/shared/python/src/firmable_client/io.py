@@ -100,7 +100,7 @@ def read_config(path: str | Path) -> dict[str, Any]:
     if not p.is_file():
         raise ConfigError(f"Config file not found: {p}")
     try:
-        data = json.loads(p.read_text(encoding="utf-8"))
+        data = json.loads(p.read_text(encoding="utf-8-sig"))
     except ValueError as e:
         raise ConfigError(f"{p.name} is not valid JSON: {e}") from e
     if not isinstance(data, dict):
