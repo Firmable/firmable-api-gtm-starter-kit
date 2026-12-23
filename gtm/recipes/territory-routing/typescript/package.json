@@ -2,7 +2,7 @@
   "name": "gtm-territory-routing",
   "version": "0.1.0",
   "private": true,
-  "description": "GTM recipe: territory-routing.",
+  "description": "GTM recipe: assign accounts to sales teams using ordered routing rules and send ambiguous or incomplete records for review.",
   "type": "module",
   "main": "dist/src/recipe.js",
   "bin": {

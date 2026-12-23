@@ -2,7 +2,7 @@
   "name": "gtm-account-contact-finder",
   "version": "0.1.0",
   "private": true,
-  "description": "GTM recipe: account-contact-finder.",
+  "description": "GTM recipe: find relevant people at each account, verify them against your criteria, and fetch contact details only for matches.",
   "type": "module",
   "main": "dist/src/recipe.js",
   "bin": {

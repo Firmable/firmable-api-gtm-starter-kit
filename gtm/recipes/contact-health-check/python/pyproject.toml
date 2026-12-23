@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "gtm-contact-health-check"
 version = "0.1.0"
-description = "GTM recipe: contact-health-check."
+description = "GTM recipe: review a contact list to flag current and reachable, stale, and review-needed records from Firmable data."
 requires-python = ">=3.11"
 dependencies = ["firmable-gtm-client"]
 

@@ -2,7 +2,7 @@
   "name": "gtm-ai-account-brief",
   "version": "0.1.0",
   "private": true,
-  "description": "GTM recipe: ai-account-brief.",
+  "description": "GTM recipe: build a factual AI adoption brief for each account with Tech Intel, evidence and template discovery questions.",
   "type": "module",
   "main": "dist/src/recipe.js",
   "bin": {

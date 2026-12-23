@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "gtm-duplicate-account-review"
 version = "0.1.0"
-description = "GTM recipe: duplicate-account-review."
+description = "GTM recipe: review candidate duplicate company pairs and classify each as likely duplicate, distinct or needing review."
 requires-python = ">=3.11"
 dependencies = ["firmable-gtm-client"]
 

@@ -2,7 +2,7 @@
   "name": "gtm-crm-enrichment",
   "version": "0.1.0",
   "private": true,
-  "description": "GTM recipe: crm-enrichment.",
+  "description": "GTM recipe: fill empty company or contact fields from Firmable profiles without overwriting differing existing values.",
   "type": "module",
   "main": "dist/src/recipe.js",
   "bin": {

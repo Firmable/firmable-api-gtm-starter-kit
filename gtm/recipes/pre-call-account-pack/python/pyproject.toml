@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "gtm-pre-call-account-pack"
 version = "0.1.0"
-description = "GTM recipe: pre-call-account-pack."
+description = "GTM recipe: assemble a sourced pre-call pack with company profile, selected contacts, Tech Intel, Decisions and optional AI Adoption."
 requires-python = ">=3.11"
 dependencies = ["firmable-gtm-client"]
 
