@@ -30,11 +30,20 @@ function usage(recipe: Recipe): string {
 export function parseArgs(argv: string[]): Args {
   const a: Args = { out: "out", live: false, maxCredits: null, timeout: DEFAULT_TIMEOUT, help: false };
   for (let i = 0; i < argv.length; i++) {
-    const k = argv[i];
+    const arg = argv[i];
+    // `--flag=value` is split at the first `=`, as the Python command line does.
+    const eq = arg.startsWith("--") ? arg.indexOf("=") : -1;
+    const k = eq === -1 ? arg : arg.slice(0, eq);
+    const inline = eq === -1 ? undefined : arg.slice(eq + 1);
     const next = (): string => {
+      if (inline !== undefined) return inline;
       const v = argv[++i];
       if (v === undefined) throw new ConfigError(`${k} needs a value.`);
       return v;
+    };
+    const flag = (): true => {
+      if (inline !== undefined) throw new ConfigError(`${k} does not take a value.`);
+      return true;
     };
     const num = (v: string): number => {
       const n = Number(v);
@@ -44,11 +53,11 @@ export function parseArgs(argv: string[]): Args {
     if (k === "--input") a.input = next();
     else if (k === "--config") a.config = next();
     else if (k === "--out") a.out = next();
-    else if (k === "--live") a.live = true;
+    else if (k === "--live") a.live = flag();
     else if (k === "--max-credits") a.maxCredits = num(next());
     else if (k === "--timeout") a.timeout = num(next());
-    else if (k === "--help" || k === "-h") a.help = true;
-    else throw new ConfigError(`Unknown argument: ${k}`);
+    else if (k === "--help" || k === "-h") a.help = flag();
+    else throw new ConfigError(`Unknown argument: ${arg}`);
   }
   return a;
 }
