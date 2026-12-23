@@ -294,3 +294,19 @@ def test_serve_needs_limit_and_key(monkeypatch, capsys):
     monkeypatch.delenv("FIRMABLE_API_KEY", raising=False)
     assert serve_main(["--config", str(F / "config.json"), "--max-credits-per-lead", "2"]) == 2
     assert "FIRMABLE_API_KEY" in capsys.readouterr().err
+
+
+def test_serve_reports_port_in_use_without_traceback(monkeypatch, capsys):
+    import errno
+    from inbound_lead_router import server as server_mod
+
+    def fail_bind(*args, **kwargs):
+        raise OSError(errno.EADDRINUSE, "Address already in use")
+
+    monkeypatch.setenv("FIRMABLE_API_KEY", "fbl_dev_test")
+    monkeypatch.setattr(server_mod, "make_server", fail_bind)
+    rc = serve_main(["--config", str(F / "serve.config.json"), "--max-credits-per-lead", "2", "--port", "8787"])
+    err = capsys.readouterr().err
+    assert rc == 1
+    assert "could not listen on 127.0.0.1:8787" in err
+    assert "Traceback" not in err
