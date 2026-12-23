@@ -16,6 +16,41 @@ def test_read_csv_assigns_row_ids_and_keeps_order(tmp_path):
     assert rows[1]["name"] == "Beta"
 
 
+@pytest.mark.parametrize("header", ["name, domain", 'name," domain "'])
+@pytest.mark.parametrize("ending", ["\n", "\r\n", "\r"])
+def test_csv_trimmed_header_matches_required(tmp_path, header, ending):
+    p = tmp_path / "in.csv"
+    p.write_bytes(("\ufeff" + header + ending + "Acme,acme.example" + ending).encode("utf-8"))
+    assert read_rows(p, required=["domain"]) == [
+        {"name": "Acme", "domain": "acme.example", "row_id": "row-1"},
+    ]
+
+
+def test_csv_required_header_remains_case_sensitive(tmp_path):
+    p = tmp_path / "in.csv"
+    p.write_text(" Domain \nacme.example\n", encoding="utf-8")
+    with pytest.raises(InputError, match=r"missing column\(s\): domain"):
+        read_rows(p, required=["domain"])
+
+
+@pytest.mark.parametrize("ending", ["\n", "\r\n", "\r"])
+def test_csv_quoted_empty_row_is_not_a_blank_line(tmp_path, ending):
+    p = tmp_path / "in.csv"
+    p.write_bytes(ending.join(["domain", "", '""', "", "acme.example", "", ""]).encode("utf-8"))
+    assert read_rows(p) == [
+        {"domain": "", "row_id": "row-1"},
+        {"domain": "acme.example", "row_id": "row-2"},
+    ]
+    with pytest.raises(InputError, match=r"row 1 \(row-1\): domain is empty"):
+        read_rows(p, required=["domain"])
+
+
+def test_csv_quoted_empty_row_at_eof(tmp_path):
+    p = tmp_path / "in.csv"
+    p.write_text('domain\n""', encoding="utf-8")
+    assert read_rows(p) == [{"domain": "", "row_id": "row-1"}]
+
+
 def test_read_json_rows_object(tmp_path):
     p = tmp_path / "in.json"
     p.write_text(json.dumps({"rows": [{"row_id": "a", "domain": "acme.example"}]}), encoding="utf-8")

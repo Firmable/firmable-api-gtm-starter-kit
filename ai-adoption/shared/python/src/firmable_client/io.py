@@ -48,7 +48,8 @@ def read_rows(path: str | Path, *, required: Iterable[str] = (), any_of: Iterabl
         reader = csv.DictReader(_io.StringIO(text, newline=""))
         if not reader.fieldnames:
             raise InputError(f"{p.name} has no header row.")
-        missing = [c for c in required if c not in reader.fieldnames]
+        headers = {name.strip() for name in reader.fieldnames}
+        missing = [c for c in required if c not in headers]
         if missing:
             raise InputError(f"{p.name} is missing column(s): {', '.join(missing)}")
         raw = list(reader)

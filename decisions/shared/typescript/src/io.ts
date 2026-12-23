@@ -25,7 +25,6 @@ export function parseCsv(text: string): string[][] {
   let i = 0;
   const pushField = () => { row.push(field); field = ""; fieldStarted = false; };
   const pushRow = () => {
-    if (row.length === 1 && row[0] === "" ) { row = []; return; }
     rows.push(row); row = [];
   };
   while (i < text.length) {
@@ -40,7 +39,8 @@ export function parseCsv(text: string): string[][] {
     if (ch === '"' && !fieldStarted) { inQuotes = true; fieldStarted = true; i += 1; continue; }
     if (ch === ",") { pushField(); i += 1; continue; }
     if (ch === "\r" || ch === "\n") {
-      pushField(); pushRow();
+      // Check before pushField resets fieldStarted: "" is a field, a bare line is not.
+      if (fieldStarted || row.length) { pushField(); pushRow(); }
       if (ch === "\r" && text[i + 1] === "\n") i += 1;
       i += 1; continue;
     }
@@ -92,7 +92,8 @@ export function readRows(path: string, opts: { required?: string[]; anyOf?: stri
     const table = parseCsv(text);
     if (!table.length) throw new InputError(`${name} has no header row.`);
     const header = table[0];
-    const missing = required.filter((c) => !header.includes(c));
+    const trimmedHeader = header.map((h) => h.trim());
+    const missing = required.filter((c) => !trimmedHeader.includes(c));
     if (missing.length) throw new InputError(`${name} is missing column(s): ${missing.join(", ")}`);
     raw = table.slice(1).map((cells) => {
       const o: Record<string, string> = {};

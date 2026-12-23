@@ -53,6 +53,8 @@ Then follow that folder's README. Each folder installs on its own, with its own 
 
 **Use a separate Python environment for each folder.** The `gtm` folder and the other three folders each ship their own copy of the shared client, and both copies install the Python module `firmable_client`. Installing two folders into one environment makes one overwrite the other.
 
+CSV header names are matched after trimming surrounding whitespace, but remain case-sensitive. Blank lines are skipped; a quoted empty cell is kept as an input row and validated against the recipe’s required columns.
+
 ## Plan mode and live mode
 
 Every run is plan mode unless you add `--live`. Plan mode checks the input and configuration and shows the calls and the most credits a live run could use. It makes no API call and needs no key.

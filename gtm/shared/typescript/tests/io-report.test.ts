@@ -21,6 +21,42 @@ test("CSV parser handles quotes, embedded newlines and blank lines", () => {
   assert.deepEqual(parseCsv('a,b\r\n"x, ""y""","multi\nline"\n\n1,\n'), [["a", "b"], ['x, "y"', "multi\nline"], ["1", ""]]);
 });
 
+for (const [name, ending] of [["LF", "\n"], ["CRLF", "\r\n"], ["CR", "\r"]]) {
+  for (const header of ["name, domain", 'name," domain "']) {
+    test(`CSV trimmed header matches required: ${header}, ${name}`, () => {
+      const p = join(tmp(), "in.csv");
+      writeFileSync(p, "\ufeff" + header + ending + "Acme,acme.example" + ending);
+      assert.deepEqual(readRows(p, { required: ["domain"] }), [
+        { name: "Acme", domain: "acme.example", row_id: "row-1" },
+      ]);
+    });
+  }
+
+  test(`CSV quoted empty row is not a blank line: ${name}`, () => {
+    const p = join(tmp(), "in.csv");
+    writeFileSync(p, ["domain", "", '""', "", "acme.example", "", ""].join(ending));
+    assert.deepEqual(readRows(p), [
+      { domain: "", row_id: "row-1" },
+      { domain: "acme.example", row_id: "row-2" },
+    ]);
+    assert.throws(() => readRows(p, { required: ["domain"] }), (e: Error) =>
+      e instanceof InputError && e.message.includes("row 1 (row-1): domain is empty"));
+  });
+}
+
+test("CSV required header remains case sensitive", () => {
+  const p = join(tmp(), "in.csv");
+  writeFileSync(p, " Domain \nacme.example\n");
+  assert.throws(() => readRows(p, { required: ["domain"] }), (e: Error) =>
+    e instanceof InputError && e.message.includes("missing column(s): domain"));
+});
+
+test("CSV quoted empty row at EOF", () => {
+  const p = join(tmp(), "in.csv");
+  writeFileSync(p, 'domain\n""');
+  assert.deepEqual(readRows(p), [{ domain: "", row_id: "row-1" }]);
+});
+
 test("JSON rows object", () => {
   const p = join(tmp(), "in.json");
   writeFileSync(p, JSON.stringify({ rows: [{ row_id: "a", domain: "acme.example", n: 2, ok: true }] }));
