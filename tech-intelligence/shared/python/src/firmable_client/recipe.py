@@ -11,6 +11,7 @@ A recipe supplies:
 from __future__ import annotations
 
 import datetime as _dt
+import re as _re
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable
@@ -170,9 +171,15 @@ def write_outputs(recipe: Recipe, result: dict[str, Any], out_dir: Path) -> dict
     return paths
 
 
+_ISO_DATE = _re.compile(r"\A[0-9]{4}-[0-9]{2}-[0-9]{2}\Z")
+
+
 def parse_date(value: Any, what: str) -> _dt.date:
     from .errors import ConfigError
-    try:
-        return _dt.date.fromisoformat(str(value))
-    except ValueError as e:
-        raise ConfigError(f"{what} must be a date as YYYY-MM-DD, not {value!r}") from e
+    s = str(value)
+    if _ISO_DATE.match(s):
+        try:
+            return _dt.date.fromisoformat(s)
+        except ValueError:
+            pass
+    raise ConfigError(f"{what} must be a date as YYYY-MM-DD, not {value!r}")
