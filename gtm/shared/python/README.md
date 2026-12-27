@@ -20,3 +20,5 @@ The shared Python library behind every GTM recipe. It is not published to PyPI; 
 pip install -e "shared/python[test]"
 pytest shared/python/tests
 ```
+
+[Use the shared client](../../docs/using-the-client.md) for a runnable offline quickstart.

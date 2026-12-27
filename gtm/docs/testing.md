@@ -33,3 +33,5 @@ Fixture data is synthetic: `.example` domains, IDs such as `f900000000001`, fict
 ## What the shared tests cover
 
 Status mapping for 400, 401, 402, 403, 404, 429 and 5xx; no retries; timeouts marked as uncertain charges; non-JSON and malformed responses; blocked redirects; key redaction; budget exhaustion before a request; paging to the last page, page limits, repeated cursors and partial results after an error; CSV formula protection; HTML escaping and safe links; input validation and row identity.
+
+From `gtm`, run `python tests/smoke/run_examples.py` after the TypeScript build to check the [shared-client examples](using-the-client.md) in both languages.

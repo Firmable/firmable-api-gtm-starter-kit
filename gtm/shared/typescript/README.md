@@ -12,3 +12,5 @@ node --test "shared/typescript/dist/tests/**/*.test.js"
 ```
 
 See [shared/python/README.md](../python/README.md) for what each module does; the TypeScript files have the same names.
+
+[Use the shared client](../../docs/using-the-client.md) for a runnable offline quickstart.
