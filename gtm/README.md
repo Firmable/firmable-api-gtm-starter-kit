@@ -239,6 +239,7 @@ See [docs/testing.md](docs/testing.md).
 - [Troubleshooting](docs/troubleshooting.md)
 - [Architecture](docs/architecture.md)
 - [Testing](docs/testing.md)
+- [Using the shared client](docs/using-the-client.md)
 
 ## Supported versions
 

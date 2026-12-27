@@ -83,3 +83,5 @@ jobs:
       - run: npm run build
       - run: python tests/parity/run_parity.py
       - run: python tests/smoke/plan_all.py
+      - if: matrix.folder == 'gtm'
+        run: python tests/smoke/run_examples.py
