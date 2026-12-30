@@ -6,6 +6,7 @@ Tests replace it with `firmable_client.testing.FixtureTransport`; no test calls 
 """
 from __future__ import annotations
 
+import http.client
 import json
 import socket
 import urllib.error
@@ -53,6 +54,15 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
         )
 
 
+def _read_body(response: http.client.HTTPResponse | urllib.error.HTTPError, timeout: float) -> str:
+    try:
+        return response.read().decode("utf-8", errors="replace")
+    except (socket.timeout, TimeoutError) as e:
+        raise TransportTimeoutError(f"No response within {timeout} seconds.") from e
+    except (http.client.HTTPException, OSError) as e:
+        raise TransportError(f"Could not read the response: {e}") from e
+
+
 class UrllibTransport:
     def __init__(self) -> None:
         self._opener = urllib.request.build_opener(_NoRedirect())
@@ -67,9 +77,10 @@ class UrllibTransport:
         try:
             with self._opener.open(req, timeout=request.timeout) as resp:
                 return HttpResponse(resp.status, {k.lower(): v for k, v in resp.headers.items()},
-                                    resp.read().decode("utf-8", errors="replace"))
+                                    _read_body(resp, request.timeout))
         except urllib.error.HTTPError as e:
-            body = e.read().decode("utf-8", errors="replace") if e.fp else ""
+            with e:
+                body = _read_body(e, request.timeout) if e.fp else ""
             return HttpResponse(e.code, {k.lower(): v for k, v in (e.headers or {}).items()}, body)
         except RedirectBlockedError:
             raise
