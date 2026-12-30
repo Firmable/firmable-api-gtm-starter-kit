@@ -33,7 +33,7 @@ const isObj = (x: unknown): x is Record<string, any> => !!x && typeof x === "obj
 // ----- configuration and input -----------------------------------------------------------------
 
 function whole(rawCfg: Json, key: string, def: number, lo: number, hi: number): number {
-  const v = rawCfg[key] ?? def;
+  const v = rawCfg[key] === undefined ? def : rawCfg[key];
   if (typeof v !== "number" || !Number.isInteger(v) || v < lo || v > hi) {
     throw new ConfigError(`${key} must be a whole number from ${lo} to ${hi}.`);
   }

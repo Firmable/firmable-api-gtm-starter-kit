@@ -143,8 +143,11 @@ def test_invalid_input(tmp_path, text, message):
 
 
 @pytest.mark.parametrize("mutate,message", [
+    (lambda c: c.update(min_answered=None), "min_answered must be a whole number, 1 or more."),
     (lambda c: c.update(min_answered=0), "min_answered must be a whole number"),
+    (lambda c: c.update(with_evidence=None), "with_evidence must be true or false."),
     (lambda c: c.update(with_evidence=1), "with_evidence must be true or false"),
+    (lambda c: c.update(batch_size=None), "batch_size must be a whole number from 1 to 100."),
     (lambda c: c.update(batch_size=500), "batch_size must be a whole number from 1 to 100"),
     (lambda c: c.update(group_by="segment"), "Unknown configuration key"),
 ])

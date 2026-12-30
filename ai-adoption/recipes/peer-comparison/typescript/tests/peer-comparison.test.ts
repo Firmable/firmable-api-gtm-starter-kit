@@ -116,8 +116,11 @@ for (const [text, message] of badInputs) {
 }
 
 const bad: [(c: Json) => void, string][] = [
+  [(c) => { c.min_answered = null; }, "min_answered must be a whole number, 1 or more."],
   [(c) => { c.min_answered = 0; }, "min_answered must be a whole number"],
+  [(c) => { c.with_evidence = null; }, "with_evidence must be true or false."],
   [(c) => { c.with_evidence = 1; }, "with_evidence must be true or false"],
+  [(c) => { c.batch_size = null; }, "batch_size must be a whole number from 1 to 100."],
   [(c) => { c.batch_size = 500; }, "batch_size must be a whole number from 1 to 100"],
   [(c) => { c.group_by = "segment"; }, "Unknown configuration key"],
 ];

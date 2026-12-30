@@ -111,11 +111,14 @@ test("plan counts batches", () => {
 const bad: [Json, string][] = [
   [{}, "evaluation_date is required"],
   [{ evaluation_date: "2026-02-30" }, "evaluation_date must be a date as YYYY-MM-DD"],
+  [{ ...BASE, labels: null }, "labels must be a non-empty list of non-empty text values."],
   [{ ...BASE, labels: [] }, "labels must be a non-empty list"],
   [{ ...BASE, labels: ["EXPANDING", ""] }, "labels must be a non-empty list"],
   [{ ...BASE, labels: ["EXPANDING", "expanding"] }, "labels repeats expanding"],
   [{ ...BASE, signal_kinds: [] }, "signal_kinds must be a non-empty list"],
+  [{ ...BASE, recent_days: null }, "recent_days must be a whole number from 1 to 3650."],
   [{ ...BASE, recent_days: 0 }, "recent_days must be a whole number from 1 to 3650"],
+  [{ ...BASE, batch_size: null }, "batch_size must be a whole number from 1 to 100."],
   [{ ...BASE, batch_size: 101 }, "batch_size must be a whole number from 1 to 100"],
   [{ ...BASE, colour: "orange" }, "Unknown configuration key"],
 ];

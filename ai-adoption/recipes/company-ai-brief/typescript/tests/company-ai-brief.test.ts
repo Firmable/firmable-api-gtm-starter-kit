@@ -149,9 +149,12 @@ test("more than 25 rows is rejected", () => {
 
 const bad: [Json, string][] = [
   [{ colour: "orange" }, "Unknown configuration key"],
+  [{ with_evidence: null }, "with_evidence must be true or false."],
   [{ with_evidence: "yes" }, "with_evidence must be true or false"],
+  [{ max_items_per_area: null }, "max_items_per_area must be a whole number from 0 to 100."],
   [{ max_items_per_area: -1 }, "max_items_per_area must be a whole number from 0 to 100"],
   [{ max_items_per_area: true }, "max_items_per_area must be a whole number"],
+  [{ batch_size: null }, "batch_size must be a whole number from 1 to 100."],
   [{ batch_size: 0 }, "batch_size must be a whole number from 1 to 100"],
   [{ batch_size: 101 }, "batch_size must be a whole number from 1 to 100"],
 ];

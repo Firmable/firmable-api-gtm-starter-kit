@@ -51,11 +51,11 @@ const isText = (v: unknown): v is string => typeof v === "string" && v !== "";
 export function loadConfig(raw: Record<string, unknown>): Json {
   const unknown = Object.keys(raw).filter((k) => !TOP_KEYS.has(k)).sort();
   if (unknown.length) throw new ConfigError(`Unknown configuration key(s): ${unknown.join(", ")}`);
-  const batchSize = raw.batch_size ?? 100;
+  const batchSize = raw.batch_size === undefined ? 100 : raw.batch_size;
   if (!whole(batchSize, 1) || batchSize > 100) throw new ConfigError("batch_size must be a whole number from 1 to 100.");
-  const withEvidence = raw.with_evidence ?? false;
+  const withEvidence = raw.with_evidence === undefined ? false : raw.with_evidence;
   if (typeof withEvidence !== "boolean") throw new ConfigError("with_evidence must be true or false.");
-  const minAnswered = raw.min_answered ?? 5;
+  const minAnswered = raw.min_answered === undefined ? 5 : raw.min_answered;
   if (!whole(minAnswered, 1)) throw new ConfigError("min_answered must be a whole number, 1 or more.");
   return { batch_size: batchSize, with_evidence: withEvidence, min_answered: minAnswered };
 }
