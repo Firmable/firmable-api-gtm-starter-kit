@@ -177,12 +177,27 @@ def test_plan_counts_unique_valid_subjects():
     (lambda c: c.update(previous_snapshot={"accounts": {}}), "is not a gtm-account-change-monitor/1 snapshot"),
     (lambda c: c.update(previous_snapshot="/nonexistent/snapshot.json"), "previous_snapshot file not found"),
     (lambda c: c.update(previous_snapshot=7), "must be a file path"),
+    (lambda c: c.update(company_fields=None), "company_fields must be a list of field names."),
+    (lambda c: c.update(person_fields=None), "person_fields must be a list of field names."),
+    (lambda c: c.update(ai_adoption_fields=None), "ai_adoption_fields must be a list of field names."),
+    (lambda c: c["tech_intel"].update(enabled=None), "tech_intel.enabled must be true or false."),
+    (lambda c: c["tech_intel"].update(max_pages=None), "tech_intel.max_pages must be a whole number from 1 to 20."),
 ])
 def test_invalid_config(mutate, message):
     cfg = json.loads((F / "config.json").read_text())
     mutate(cfg)
     with pytest.raises(ConfigError, match=message):
         load_config(cfg)
+
+
+def test_nullable_keys_and_defaults():
+    cfg = load_config({"previous_snapshot": None, "evaluation_date": None, "tech_intel": None})
+    assert cfg["previous_snapshot"] is None
+    assert cfg["evaluation_date"] is None
+    assert cfg["tech_intel"] == {"enabled": True, "max_pages": 1}
+    assert cfg["company_fields"]
+    assert cfg["person_fields"]
+    assert cfg["ai_adoption_fields"]
 
 
 def test_previous_snapshot_file_must_be_json(tmp_path):

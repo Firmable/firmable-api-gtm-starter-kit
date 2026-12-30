@@ -149,6 +149,11 @@ const bad: [(c: Json) => void, string][] = [
   [(c) => { c.seller_context = { offering: "" }; }, "must be non-empty text"],
   [(c) => { c.tech_intel_max_pages = 0; }, "tech_intel_max_pages must be a whole number"],
   [(c) => { c.ai_evidence = "yes"; }, "ai_evidence must be true or false"],
+  [(c) => { c.ai_evidence = null; }, "ai_evidence must be true or false."],
+  [(c) => { c.tech_intel = null; }, "tech_intel must be true or false."],
+  [(c) => { c.tech_intel_with_evidence = null; }, "tech_intel_with_evidence must be true or false."],
+  [(c) => { c.tech_intel_max_pages = null; }, "tech_intel_max_pages must be a whole number from 1 to 100."],
+  [(c) => { c.discovery_questions = null; }, "discovery_questions must be a list."],
   [(c) => { c.colour = "orange"; }, "Unknown configuration key"],
 ];
 for (const [mutate, message] of bad) {

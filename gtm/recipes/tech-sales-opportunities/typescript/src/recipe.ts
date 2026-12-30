@@ -73,7 +73,7 @@ export function loadConfig(raw: Json): Json {
     if (typeof tid !== "string" || !ID.test(tid)) throw new ConfigError(`targets[${i}].id must be 1 to 40 lower-case letters, digits or underscores.`);
     if (seen.has(tid)) throw new ConfigError(`targets[${i}].id ${pyRepr(tid)} is used twice.`);
     seen.add(tid);
-    const label = t.label ?? tid;
+    const label = t.label === undefined ? tid : t.label;
     if (typeof label !== "string" || !label.trim()) throw new ConfigError(`targets[${i}].label must be text.`);
     const rel = t.relationship;
     if (typeof rel !== "string" || !rel.trim()) throw new ConfigError(`targets[${i}].relationship must be text, such as competitor or integration.`);
@@ -89,9 +89,10 @@ export function loadConfig(raw: Json): Json {
     targets.push({ id: tid, label: label.trim(), relationship: rel.trim(), match: m });
   });
   for (const [key, def] of [["with_evidence", true], ["fetch_company", false]] as [string, boolean][]) {
-    if (typeof (raw[key] ?? def) !== "boolean") throw new ConfigError(`${key} must be true or false.`);
+    const val = raw[key] === undefined ? def : raw[key];
+    if (typeof val !== "boolean") throw new ConfigError(`${key} must be true or false.`);
   }
-  const maxPages = raw.max_pages ?? 3;
+  const maxPages = raw.max_pages === undefined ? 3 : raw.max_pages;
   if (typeof maxPages !== "number" || !Number.isInteger(maxPages) || maxPages < 1 || maxPages > MAX_PAGES_LIMIT) {
     throw new ConfigError(`max_pages must be a whole number from 1 to ${MAX_PAGES_LIMIT}.`);
   }

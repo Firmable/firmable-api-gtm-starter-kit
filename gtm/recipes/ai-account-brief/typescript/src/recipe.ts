@@ -59,9 +59,10 @@ export function loadConfig(raw: Json): Json {
   const unknown = Object.keys(raw).filter((k) => !TOP_KEYS.has(k)).sort();
   if (unknown.length) throw new ConfigError(`Unknown configuration key(s): ${unknown.join(", ")}`);
   for (const [key, def] of [["ai_evidence", true], ["tech_intel", true], ["tech_intel_with_evidence", false]] as [string, boolean][]) {
-    if (typeof (raw[key] ?? def) !== "boolean") throw new ConfigError(`${key} must be true or false.`);
+    const val = raw[key] === undefined ? def : raw[key];
+    if (typeof val !== "boolean") throw new ConfigError(`${key} must be true or false.`);
   }
-  const pages = raw.tech_intel_max_pages ?? 1;
+  const pages = raw.tech_intel_max_pages === undefined ? 1 : raw.tech_intel_max_pages;
   if (typeof pages !== "number" || !Number.isInteger(pages) || pages < 1 || pages > MAX_PAGES_LIMIT) {
     throw new ConfigError(`tech_intel_max_pages must be a whole number from 1 to ${MAX_PAGES_LIMIT}.`);
   }
@@ -77,7 +78,7 @@ export function loadConfig(raw: Json): Json {
     if (typeof v !== "string" || !v.trim()) throw new ConfigError(`seller_context.${k} must be non-empty text.`);
     seller[k] = v.trim();
   }
-  const questionsRaw = raw.discovery_questions ?? [];
+  const questionsRaw = raw.discovery_questions === undefined ? [] : raw.discovery_questions;
   if (!Array.isArray(questionsRaw)) throw new ConfigError("discovery_questions must be a list.");
   const questions: Json[] = [];
   const seen = new Set<string>();
