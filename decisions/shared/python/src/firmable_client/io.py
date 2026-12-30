@@ -30,7 +30,12 @@ def read_rows(path: str | Path, *, required: Iterable[str] = (), any_of: Iterabl
     p = Path(path)
     if not p.is_file():
         raise InputError(f"Input file not found: {p}")
-    text = p.read_text(encoding="utf-8-sig")
+    try:
+        text = p.read_text(encoding="utf-8-sig")
+    except UnicodeDecodeError as e:
+        raise InputError(
+            f"{p.name} is not valid UTF-8. Save it as UTF-8 (in Excel, choose CSV UTF-8) and try again."
+        ) from e
     if not text.strip():
         raise InputError(f"Input file is empty: {p.name}")
     raw: list[Any]
