@@ -135,6 +135,10 @@ const bad: [(c: Json) => void, string][] = [
   [(c) => { c.targets[0].match.aliases = [""]; }, "non-empty text values"],
   [(c) => { c.max_pages = 0; }, "max_pages must be a whole number"],
   [(c) => { c.with_evidence = "yes"; }, "with_evidence must be true or false"],
+  [(c) => { c.with_evidence = null; }, "with_evidence must be true or false."],
+  [(c) => { c.fetch_company = null; }, "fetch_company must be true or false."],
+  [(c) => { c.max_pages = null; }, "max_pages must be a whole number from 1 to 100."],
+  [(c) => { c.targets[0].label = null; }, "targets[1].label must be text."],
   [(c) => { c.colour = "orange"; }, "Unknown configuration key"],
 ];
 for (const [mutate, message] of bad) {

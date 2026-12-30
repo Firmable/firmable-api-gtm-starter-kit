@@ -160,6 +160,10 @@ def test_plan_counts_pages_per_unique_domain():
     (lambda c: c["targets"][0]["match"].update(aliases=[""]), "non-empty text values"),
     (lambda c: c.update(max_pages=0), "max_pages must be a whole number"),
     (lambda c: c.update(with_evidence="yes"), "with_evidence must be true or false"),
+    (lambda c: c.update(with_evidence=None), "with_evidence must be true or false."),
+    (lambda c: c.update(fetch_company=None), "fetch_company must be true or false."),
+    (lambda c: c.update(max_pages=None), "max_pages must be a whole number from 1 to 100."),
+    (lambda c: c["targets"][0].update(label=None), r"targets\[1\]\.label must be text\."),
     (lambda c: c.update(colour="orange"), "Unknown configuration key"),
 ])
 def test_invalid_config(mutate, message):

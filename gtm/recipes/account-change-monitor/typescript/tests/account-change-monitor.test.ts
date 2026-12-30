@@ -150,6 +150,11 @@ const bad: [(c: Json) => void, string][] = [
   [(c) => { c.previous_snapshot = { accounts: {} }; }, "is not a gtm-account-change-monitor/1 snapshot"],
   [(c) => { c.previous_snapshot = "/nonexistent/snapshot.json"; }, "previous_snapshot file not found"],
   [(c) => { c.previous_snapshot = 7; }, "must be a file path"],
+  [(c) => { c.company_fields = null; }, "company_fields must be a list of field names."],
+  [(c) => { c.person_fields = null; }, "person_fields must be a list of field names."],
+  [(c) => { c.ai_adoption_fields = null; }, "ai_adoption_fields must be a list of field names."],
+  [(c) => { c.tech_intel.enabled = null; }, "tech_intel.enabled must be true or false."],
+  [(c) => { c.tech_intel.max_pages = null; }, "tech_intel.max_pages must be a whole number from 1 to 20."],
 ];
 for (const [mutate, message] of bad) {
   test(`invalid config: ${message}`, () => {
@@ -158,6 +163,16 @@ for (const [mutate, message] of bad) {
     assert.throws(() => loadConfig(cfg), (e: Error) => e instanceof ConfigError && e.message.includes(message));
   });
 }
+
+test("nullable keys and defaults remain valid", () => {
+  const cfg = loadConfig({ previous_snapshot: null, evaluation_date: null, tech_intel: null });
+  assert.equal(cfg.previous_snapshot, null);
+  assert.equal(cfg.evaluation_date, null);
+  assert.deepEqual(cfg.tech_intel, { enabled: true, max_pages: 1 });
+  assert.ok(cfg.company_fields.length > 0);
+  assert.ok(cfg.person_fields.length > 0);
+  assert.ok(cfg.ai_adoption_fields.length > 0);
+});
 
 test("previous snapshot file must be JSON", () => {
   const d = tmp();

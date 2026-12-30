@@ -70,7 +70,7 @@ const clone = <T>(x: T): T => structuredClone(x);
 // ----- configuration --------------------------------------------------------------------------
 
 function fields(raw: Json, key: string, allowed: Set<string>, dflt: string[]): string[] {
-  const value = raw[key] ?? dflt;
+  const value = raw[key] === undefined ? dflt : raw[key];
   if (!Array.isArray(value) || !value.every((f) => typeof f === "string")) throw new ConfigError(`${key} must be a list of field names.`);
   const out: string[] = [];
   for (const f of value as string[]) {
@@ -119,9 +119,9 @@ export function loadConfig(raw: Json): Json {
   if (!isObj(ti)) throw new ConfigError("tech_intel must be an object.");
   const extra = Object.keys(ti).filter((k) => k !== "enabled" && k !== "max_pages").sort();
   if (extra.length) throw new ConfigError(`Unknown tech_intel key(s): ${extra.join(", ")}`);
-  const enabled = ti.enabled ?? true;
+  const enabled = ti.enabled === undefined ? true : ti.enabled;
   if (typeof enabled !== "boolean") throw new ConfigError("tech_intel.enabled must be true or false.");
-  const maxPages = ti.max_pages ?? 1;
+  const maxPages = ti.max_pages === undefined ? 1 : ti.max_pages;
   if (typeof maxPages !== "number" || !Number.isInteger(maxPages) || maxPages < 1 || maxPages > 20) {
     throw new ConfigError("tech_intel.max_pages must be a whole number from 1 to 20.");
   }

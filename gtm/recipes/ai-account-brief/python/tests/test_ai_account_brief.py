@@ -176,6 +176,11 @@ def test_plan_counts_unique_valid_domains():
     (lambda c: c.update(seller_context={"offering": ""}), "must be non-empty text"),
     (lambda c: c.update(tech_intel_max_pages=0), "tech_intel_max_pages must be a whole number"),
     (lambda c: c.update(ai_evidence="yes"), "ai_evidence must be true or false"),
+    (lambda c: c.update(ai_evidence=None), "ai_evidence must be true or false."),
+    (lambda c: c.update(tech_intel=None), "tech_intel must be true or false."),
+    (lambda c: c.update(tech_intel_with_evidence=None), "tech_intel_with_evidence must be true or false."),
+    (lambda c: c.update(tech_intel_max_pages=None), "tech_intel_max_pages must be a whole number from 1 to 100."),
+    (lambda c: c.update(discovery_questions=None), "discovery_questions must be a list."),
     (lambda c: c.update(colour="orange"), "Unknown configuration key"),
 ])
 def test_invalid_config(mutate, message):
