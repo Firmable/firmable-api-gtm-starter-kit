@@ -127,6 +127,7 @@ const bad: [Json, string][] = [
   [mut((c) => { c.angles[0].template = "Hi {company_name"; }), "unmatched brace"],
   [mut((c) => { c.angles[0].id = "Bad Id"; }), "angles[1].id must be 1 to 40"],
   [mut((c) => { c.angles[0].tone = "warm"; }), "angles[1] has unknown key(s): tone"],
+  [mut((c) => { c.batch_size = null; }), "batch_size must be a whole number from 1 to 100."],
   [mut((c) => { c.batch_size = 0; }), "batch_size must be a whole number from 1 to 100"],
   [mut((c) => { c.colour = "orange"; }), "Unknown configuration key"],
 ];

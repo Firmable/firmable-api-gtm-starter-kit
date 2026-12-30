@@ -36,7 +36,7 @@ const isNum = (x: unknown): x is number => typeof x === "number";
 // ----- configuration and input -----------------------------------------------------------------
 
 function whole(raw: Json, key: string, def: number, lo: number, hi: number): number {
-  const v = raw[key] ?? def;
+  const v = raw[key] === undefined ? def : raw[key];
   if (typeof v !== "number" || !Number.isInteger(v) || v < lo || v > hi) {
     throw new ConfigError(`${key} must be a whole number from ${lo} to ${hi}.`);
   }
@@ -46,7 +46,7 @@ function whole(raw: Json, key: string, def: number, lo: number, hi: number): num
 export function loadConfig(raw: Json): Json {
   const unknown = Object.keys(raw).filter((k) => !TOP_KEYS.has(k)).sort();
   if (unknown.length) throw new ConfigError(`Unknown configuration key(s): ${unknown.join(", ")}`);
-  const withEvidence = raw.with_evidence ?? true;
+  const withEvidence = raw.with_evidence === undefined ? true : raw.with_evidence;
   if (typeof withEvidence !== "boolean") throw new ConfigError("with_evidence must be true or false.");
   return {
     with_evidence: withEvidence,

@@ -154,10 +154,13 @@ def test_plan_counts_unique_valid_companies_and_batches():
 
 
 @pytest.mark.parametrize("mutate,message", [
+    (lambda c: c.update(batch_size=None), "batch_size must be a whole number from 1 to 100."),
     (lambda c: c.update(batch_size=0), "batch_size must be a whole number from 1 to 100"),
     (lambda c: c.update(batch_size=101), "batch_size must be a whole number from 1 to 100"),
+    (lambda c: c.update(with_evidence=None), "with_evidence must be true or false."),
     (lambda c: c.update(with_evidence="yes"), "with_evidence must be true or false"),
     (lambda c: c.update(group_by=""), "group_by must be null"),
+    (lambda c: c.update(min_answered=None), "min_answered must be a whole number, 1 or more."),
     (lambda c: c.update(min_answered=0), "min_answered must be a whole number"),
     (lambda c: c.update(colour="orange"), "Unknown configuration key"),
 ])

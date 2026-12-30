@@ -36,7 +36,7 @@ const isObj = (x: unknown): x is Record<string, any> => !!x && typeof x === "obj
 // ----- configuration and input -----------------------------------------------------------------
 
 function whole(rawCfg: Json, key: string, def: number, lo: number, hi: number): number {
-  const v = rawCfg[key] ?? def;
+  const v = rawCfg[key] === undefined ? def : rawCfg[key];
   if (typeof v !== "number" || !Number.isInteger(v) || v < lo || v > hi) {
     throw new ConfigError(`${key} must be a whole number from ${lo} to ${hi}.`);
   }
@@ -60,7 +60,7 @@ function textList(value: unknown, key: string, message: string): string[] {
 export function loadConfig(rawCfg: Json): Json {
   const unknown = Object.keys(rawCfg).filter((k) => !TOP_KEYS.has(k)).sort();
   if (unknown.length) throw new ConfigError(`Unknown configuration key(s): ${unknown.join(", ")}`);
-  const labels = textList(rawCfg.labels ?? ["EXPANDING"], "labels",
+  const labels = textList(rawCfg.labels === undefined ? ["EXPANDING"] : rawCfg.labels, "labels",
     "labels must be a non-empty list of non-empty text values.");
   const kindsRaw = rawCfg.signal_kinds ?? null;
   const kinds = kindsRaw === null ? null : textList(kindsRaw, "signal_kinds",

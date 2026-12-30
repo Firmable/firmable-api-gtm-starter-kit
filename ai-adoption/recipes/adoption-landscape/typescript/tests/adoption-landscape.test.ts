@@ -132,10 +132,13 @@ test("plan counts unique valid companies and batches", () => {
 });
 
 const bad: [(c: Json) => void, string][] = [
+  [(c) => { c.batch_size = null; }, "batch_size must be a whole number from 1 to 100."],
   [(c) => { c.batch_size = 0; }, "batch_size must be a whole number from 1 to 100"],
   [(c) => { c.batch_size = 101; }, "batch_size must be a whole number from 1 to 100"],
+  [(c) => { c.with_evidence = null; }, "with_evidence must be true or false."],
   [(c) => { c.with_evidence = "yes"; }, "with_evidence must be true or false"],
   [(c) => { c.group_by = ""; }, "group_by must be null"],
+  [(c) => { c.min_answered = null; }, "min_answered must be a whole number, 1 or more."],
   [(c) => { c.min_answered = 0; }, "min_answered must be a whole number"],
   [(c) => { c.colour = "orange"; }, "Unknown configuration key"],
 ];

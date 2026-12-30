@@ -145,6 +145,7 @@ def _mut(fn):
     (_mut(lambda c: c["angles"][0].update(template="Hi {company_name")), "unmatched brace"),
     (_mut(lambda c: c["angles"][0].update(id="Bad Id")), "angles[1].id must be 1 to 40"),
     (_mut(lambda c: c["angles"][0].update(tone="warm")), "angles[1] has unknown key(s): tone"),
+    (_mut(lambda c: c.update(batch_size=None)), "batch_size must be a whole number from 1 to 100."),
     (_mut(lambda c: c.update(batch_size=0)), "batch_size must be a whole number from 1 to 100"),
     (_mut(lambda c: c.update(colour="orange")), "Unknown configuration key"),
 ])
