@@ -109,6 +109,10 @@ def test_plan_counts_unique_valid_domains():
     (lambda c: c["checks"][0].update(want="maybe"), "want must be yes or no"),
     (lambda c: c["checks"][1].update(id="b2b"), "used twice"),
     (lambda c: c.update(policy={"min_optional_passes": 5}), "only 2 optional"),
+    (lambda c, v=False: c.update(policy=v), "policy must be an object"),
+    (lambda c, v=0: c.update(policy=v), "policy must be an object"),
+    (lambda c, v='': c.update(policy=v), "policy must be an object"),
+    (lambda c, v=[]: c.update(policy=v), "policy must be an object"),
     (lambda c: c.update(colour="orange"), "Unknown configuration key"),
 ])
 def test_invalid_config(mutate, message):
@@ -116,6 +120,13 @@ def test_invalid_config(mutate, message):
     mutate(cfg)
     with pytest.raises(ConfigError, match=message):
         load_config(cfg)
+
+
+def test_missing_or_null_policy_defaults_to_zero():
+    for mutate in (lambda c: c.pop("policy", None), lambda c: c.update(policy=None)):
+        cfg = json.loads((F / "config.json").read_text())
+        mutate(cfg)
+        assert load_config(cfg)["policy"]["min_optional_passes"] == 0
 
 
 def test_cli_plan_mode_makes_no_calls(tmp_path, capsys, monkeypatch):

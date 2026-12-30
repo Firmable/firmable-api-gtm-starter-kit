@@ -171,7 +171,9 @@ def load_config(raw: dict[str, Any]) -> dict[str, Any]:
             raise ConfigError(f"checks[{i}].label must be text.")
         checks.append({"id": cid, "label": label, "tool": tool, "inputs": inputs, "want": want,
                        "mandatory": mandatory})
-    policy = raw.get("policy", {}) or {}
+    policy = raw.get("policy")
+    if policy is None:
+        policy = {}
     if not isinstance(policy, dict):
         raise ConfigError("policy must be an object.")
     mop = policy.get("min_optional_passes", 0)

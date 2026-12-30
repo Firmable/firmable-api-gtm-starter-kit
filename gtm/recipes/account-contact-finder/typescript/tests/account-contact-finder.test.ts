@@ -169,6 +169,10 @@ const bad: [(c: Json) => void, string][] = [
   [(c) => { c.search.queries.push({ id: "empty" }); }, "needs at least one of position, seniority"],
   [(c) => { c.checks[0].want = "maybe"; }, "want must be yes or no"],
   [(c) => { c.policy = { min_optional_passes: 3 }; }, "only 2 optional"],
+  [(c) => { c.policy = false; }, "policy must be an object"],
+  [(c) => { c.policy = 0; }, "policy must be an object"],
+  [(c) => { c.policy = ""; }, "policy must be an object"],
+  [(c) => { c.policy = []; }, "policy must be an object"],
   [(c) => { c.max_details_per_account = -1; }, "max_details_per_account must be a whole number"],
   [(c) => { c.colour = "orange"; }, "Unknown configuration key"],
 ];
@@ -179,6 +183,14 @@ for (const [mutate, message] of bad) {
     assert.throws(() => loadConfig(cfg), (e: Error) => e instanceof ConfigError && e.message.includes(message));
   });
 }
+
+test("missing or null policy defaults to zero", () => {
+  for (const mutate of [(c: Json) => { delete c.policy; }, (c: Json) => { c.policy = null; }]) {
+    const cfg = JSON.parse(readFileSync(join(F, "config.json"), "utf-8"));
+    mutate(cfg);
+    assert.equal(loadConfig(cfg).policy.min_optional_passes, 0);
+  }
+});
 
 test("CLI plan mode makes no calls", async () => {
   const out = tmp();
