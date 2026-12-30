@@ -71,8 +71,13 @@ export function readRows(path: string, opts: { required?: string[]; anyOf?: stri
   const anyOf = opts.anyOf ?? [];
   const name = basename(path);
   if (!existsSync(path) || !statSync(path).isFile()) throw new InputError(`Input file not found: ${path}`);
-  let text = readFileSync(path, "utf-8");
-  if (text.charCodeAt(0) === 0xfeff) text = text.slice(1);
+  const bytes = readFileSync(path);
+  let text: string;
+  try {
+    text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  } catch {
+    throw new InputError(`${name} is not valid UTF-8. Save it as UTF-8 (in Excel, choose CSV UTF-8) and try again.`);
+  }
   if (!text.trim()) throw new InputError(`Input file is empty: ${name}`);
   let raw: unknown[];
   const ext = extname(path).toLowerCase();

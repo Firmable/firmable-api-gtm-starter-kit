@@ -67,11 +67,11 @@ Every recipe accepts the same options in both languages:
 
 | Option | Meaning |
 | - | - |
-| `--input FILE` | CSV or JSON input file. Required. |
+| `--input FILE` | CSV or JSON file saved as UTF-8, with or without a byte order mark. Required. |
 | `--config FILE` | JSON configuration file. Required. |
 | `--out DIR` | Output folder. Default `out`. |
 | `--live` | Call the Firmable API. Without it, the run is plan mode. |
 | `--max-credits N` | The most credits the run may reserve. Required with `--live`. |
 | `--timeout S` | Seconds to wait for each response. Default 30. |
 
-Exit codes: `0` finished, `2` bad arguments, input or configuration, `3` the run stopped early (bad key, no credits, credit limit reached or a blocked redirect). Partial results are written in every case.
+The command exits with `0` on success. Bad arguments, input or configuration cause it to exit with `2` before writing any output. If a live run stops early (bad key, no credits, credit limit reached or a blocked redirect), it writes partial results and exits with `3`.
