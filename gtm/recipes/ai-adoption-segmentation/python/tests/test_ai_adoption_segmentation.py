@@ -151,6 +151,18 @@ def test_plan_counts_unique_valid_domains():
     (lambda c: c["segments"][0]["conditions"][0].update(at_least="HUGE"), "not in levels: HUGE"),
     (lambda c: c["segments"][0]["conditions"][0].update(at_most="BASIC"), "exactly one of at_least, at_most or in"),
     (lambda c: c["segments"][0]["conditions"].append({"type": "vibes"}), "type must be one of"),
+    (lambda c: c["segments"][0]["conditions"][0].update(type=[]), "type must be one of"),
+    (lambda c: c["segments"][0]["conditions"][0].update(type={}), "type must be one of"),
+    (lambda c: c["segments"][0]["conditions"].append(
+        {"type": "technology", "product_slug": ["x"], "min_confidence": []}),
+     "min_confidence must be low, medium or high"),
+    (lambda c: c["segments"][0]["conditions"].append(
+        {"type": "technology", "product_slug": ["x"], "min_confidence": {}}),
+     "min_confidence must be low, medium or high"),
+    (lambda c: c["segments"][0]["conditions"].append({"type": "decision", "check": []}),
+     "check must name an id from decision_checks"),
+    (lambda c: c["segments"][0]["conditions"].append({"type": "decision", "check": {}}),
+     "check must name an id from decision_checks"),
     (lambda c: c["segments"][0]["conditions"].append({"type": "technology", "min_confidence": "high"}),
      "needs at least one of"),
     (lambda c: c["segments"][0]["conditions"].append({"type": "decision", "check": "b2b"}),

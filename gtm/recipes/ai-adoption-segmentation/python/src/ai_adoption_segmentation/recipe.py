@@ -84,7 +84,7 @@ def _condition(c: Any, where: str, levels: list[str], checks: set[str]) -> dict[
     if not isinstance(c, dict):
         raise ConfigError(f"{where} must be an object.")
     ctype = c.get("type")
-    if ctype not in CONDITION_KEYS:
+    if not isinstance(ctype, str) or ctype not in CONDITION_KEYS:
         raise ConfigError(f"{where}.type must be one of: {', '.join(CONDITION_KEYS)}.")
     extra = sorted(set(c) - CONDITION_KEYS[ctype])
     if extra:
@@ -127,16 +127,17 @@ def _condition(c: Any, where: str, levels: list[str], checks: set[str]) -> dict[
                 raise ConfigError(f"{where}.{k} must be a non-empty list of slugs.")
             out[k] = c[k]
         mconf = c.get("min_confidence", "low")
-        if mconf not in CONFIDENCE_RANK:
+        if not isinstance(mconf, str) or mconf not in CONFIDENCE_RANK:
             raise ConfigError(f"{where}.min_confidence must be low, medium or high.")
         mc = c.get("min_count", 1)
         if not _whole(mc, 1):
             raise ConfigError(f"{where}.min_count must be a whole number, 1 or more.")
         out.update(min_confidence=mconf, min_count=mc)
     else:
-        if c.get("check") not in checks:
+        check = c.get("check")
+        if not isinstance(check, str) or check not in checks:
             raise ConfigError(f"{where}.check must name an id from decision_checks.")
-        out["check"] = c["check"]
+        out["check"] = check
     return out
 
 
