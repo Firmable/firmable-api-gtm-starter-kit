@@ -158,6 +158,11 @@ def test_plan_counts_pages_per_unique_company():
     (lambda c: c.update(max_recency="7d"), "max_recency must be one of"),
     (lambda c: c.update(max_pages=26), "max_pages must be a whole number from 1 to 25"),
     (lambda c: c.update(min_answered=0), "min_answered must be a whole number of 1 or more"),
+    (lambda c: c.update(match=None), "match must be one of: any, all."),
+    (lambda c: c.update(min_confidence=None), "min_confidence must be one of: low, medium, high."),
+    (lambda c: c.update(max_recency=None), "max_recency must be one of: older, 90d, 30d."),
+    (lambda c: c.update(max_pages=None), "max_pages must be a whole number from 1 to 25."),
+    (lambda c: c.update(min_answered=None), "min_answered must be a whole number of 1 or more."),
     (lambda c: c.update(colour="orange"), "Unknown configuration key"),
 ])
 def test_invalid_config(mutate, message):

@@ -109,11 +109,11 @@ export function loadConfig(raw: Json): Json {
     const uses = templatePlaceholders(template, `${where}.template`);
     tracks.push({ id: tid, label: label.trim(), when: { ...m, min_confidence: mc }, template: template.trim(), placeholders: uses });
   });
-  const maxPages = raw.max_pages ?? 5;
+  const maxPages = raw.max_pages === undefined ? 5 : raw.max_pages;
   if (typeof maxPages !== "number" || !Number.isInteger(maxPages) || maxPages < 1 || maxPages > MAX_PAGES_LIMIT) {
     throw new ConfigError(`max_pages must be a whole number from 1 to ${MAX_PAGES_LIMIT}.`);
   }
-  const per = raw.max_items_per_track ?? 1;
+  const per = raw.max_items_per_track === undefined ? 1 : raw.max_items_per_track;
   if (typeof per !== "number" || !Number.isInteger(per) || per < 1 || per > 5) {
     throw new ConfigError("max_items_per_track must be a whole number from 1 to 5.");
   }

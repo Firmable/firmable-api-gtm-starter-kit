@@ -62,7 +62,7 @@ function textList(value: unknown, where: string): string[] {
 }
 
 function whole(raw: Json, key: string, def: number, low: number, high: number | null): number {
-  const v = raw[key] ?? def;
+  const v = raw[key] === undefined ? def : raw[key];
   if (typeof v !== "number" || !Number.isInteger(v) || v < low || (high !== null && v > high)) {
     const span = high !== null ? `from ${low} to ${high}` : `of ${low} or more`;
     throw new ConfigError(`${key} must be a whole number ${span}.`);
@@ -71,7 +71,7 @@ function whole(raw: Json, key: string, def: number, low: number, high: number | 
 }
 
 function choice(raw: Json, key: string, def: string, allowed: string[]): string {
-  const v = raw[key] ?? def;
+  const v = raw[key] === undefined ? def : raw[key];
   if (typeof v !== "string" || !allowed.includes(v)) throw new ConfigError(`${key} must be one of: ${allowed.join(", ")}.`);
   return v;
 }

@@ -131,6 +131,8 @@ const mutations: [(c: Json) => void, string][] = [
   [(c) => { c.tiers[0].when.maybe = ["salesforce"]; }, "when has unknown key"],
   [(c) => { c.max_pages = 0; }, "max_pages must be a whole number"],
   [(c) => { c.with_evidence = "yes"; }, "with_evidence must be true or false"],
+  [(c) => { c.max_pages = null; }, "max_pages must be a whole number from 1 to 25."],
+  [(c) => { c.with_evidence = null; }, "with_evidence must be true or false."],
   [(c) => { c.colour = "orange"; }, "Unknown configuration key"],
 ];
 for (const [mutate, message] of mutations) {

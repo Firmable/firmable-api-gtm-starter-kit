@@ -127,6 +127,8 @@ def test_plan_counts_pages_per_unique_company():
     (lambda c: c["tracks"][1].update(id="crm_sync"), "used twice"),
     (lambda c: c.update(max_items_per_track=6), "max_items_per_track must be a whole number from 1 to 5"),
     (lambda c: c.update(max_pages=0), "max_pages must be a whole number"),
+    (lambda c: c.update(max_items_per_track=None), "max_items_per_track must be a whole number from 1 to 5."),
+    (lambda c: c.update(max_pages=None), "max_pages must be a whole number from 1 to 25."),
     (lambda c: c.update(colour="orange"), "Unknown configuration key"),
 ])
 def test_invalid_config(mutate, message):

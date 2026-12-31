@@ -203,12 +203,21 @@ def test_plan_counts_unique_companies_and_pages():
     assert plan(rows, cfg)[0].to_dict()["published_estimate_upper_bound"] == 43.2
 
 
+def test_null_group_by_and_categories_use_defaults():
+    assert load_config({"group_by": None, "categories": None}) == load_config({})
+
+
 @pytest.mark.parametrize("mutate,message", [
     (lambda c: c.update(max_pages=26), "max_pages must be a whole number from 1 to 25"),
     (lambda c: c.update(max_pages=True), "max_pages must be a whole number"),
     (lambda c: c.update(min_companies=0), "min_companies must be a whole number from 1 or more"),
     (lambda c: c.update(min_answered="5"), "min_answered must be a whole number"),
     (lambda c: c.update(with_evidence="yes"), "with_evidence must be true or false"),
+    (lambda c: c.update(max_pages=None), "max_pages must be a whole number from 1 to 25."),
+    (lambda c: c.update(min_companies=None), "min_companies must be a whole number from 1 or more."),
+    (lambda c: c.update(min_answered=None), "min_answered must be a whole number from 1 or more."),
+    (lambda c: c.update(with_evidence=None), "with_evidence must be true or false."),
+    (lambda c: c.update(cooccurrence_top=None), "cooccurrence_top must be a whole number from 2 to 200."),
     (lambda c: c.update(group_by=""), "group_by must be the name of an input column"),
     (lambda c: c.update(group_by="row_id"), "group_by cannot be row_id"),
     (lambda c: c.update(categories=["data", ""]), "categories must be a list of category slugs"),

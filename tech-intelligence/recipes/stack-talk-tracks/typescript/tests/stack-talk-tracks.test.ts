@@ -119,6 +119,8 @@ const mutations: [(c: Json) => void, string][] = [
   [(c) => { c.tracks[1].id = "crm_sync"; }, "used twice"],
   [(c) => { c.max_items_per_track = 6; }, "max_items_per_track must be a whole number from 1 to 5"],
   [(c) => { c.max_pages = 0; }, "max_pages must be a whole number"],
+  [(c) => { c.max_items_per_track = null; }, "max_items_per_track must be a whole number from 1 to 5."],
+  [(c) => { c.max_pages = null; }, "max_pages must be a whole number from 1 to 25."],
   [(c) => { c.colour = "orange"; }, "Unknown configuration key"],
 ];
 for (const [mutate, message] of mutations) {
