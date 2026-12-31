@@ -83,5 +83,6 @@ export function techIntel(x: unknown): void {
 function pyRepr(v: unknown): string {
   if (v === null || v === undefined) return "None";
   if (typeof v === "string") return `'${v}'`;
+  if (typeof v === "object") return JSON.stringify(v);
   return String(v);
 }

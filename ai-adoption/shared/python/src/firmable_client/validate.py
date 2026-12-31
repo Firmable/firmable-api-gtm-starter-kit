@@ -49,7 +49,7 @@ def decisions_list(x: Any) -> None:
 def decision_row(r: Any) -> None:
     d = _obj(r, "Decision")
     value = d.get("decision")
-    if value in DECISION_VALUES:
+    if isinstance(value, str) and value in DECISION_VALUES:
         return
     if value is None and d.get("error"):
         return
