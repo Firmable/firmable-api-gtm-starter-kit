@@ -61,6 +61,8 @@ The run stops before any call that would take it past `--max-credits`. Open `out
 
 Replace `examples/input.csv` with your own CSV or JSON file and copy `config.example.json` to adjust the rules. Each recipe README lists its input columns and configuration keys.
 
+Omit an optional key to use its default. For example, `ecosystem-explorer` rejects `"max_pages": null` but accepts `null` for `group_by` and `categories`.
+
 ## Command-line options
 
 Every recipe accepts the same options in both languages:

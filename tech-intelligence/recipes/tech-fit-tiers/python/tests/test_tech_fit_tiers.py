@@ -156,6 +156,8 @@ def test_plan_counts_evidence_pages():
     (lambda c: c["tiers"][0]["when"].update(maybe=["salesforce"]), "when has unknown key"),
     (lambda c: c.update(max_pages=0), "max_pages must be a whole number"),
     (lambda c: c.update(with_evidence="yes"), "with_evidence must be true or false"),
+    (lambda c: c.update(max_pages=None), "max_pages must be a whole number from 1 to 25."),
+    (lambda c: c.update(with_evidence=None), "with_evidence must be true or false."),
     (lambda c: c.update(colour="orange"), "Unknown configuration key"),
 ])
 def test_invalid_config(mutate, message):

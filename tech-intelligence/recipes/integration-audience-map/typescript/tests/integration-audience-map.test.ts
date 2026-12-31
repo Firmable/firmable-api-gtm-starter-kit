@@ -136,6 +136,11 @@ const mutations: [(c: Json) => void, string][] = [
   [(c) => { c.max_recency = "7d"; }, "max_recency must be one of"],
   [(c) => { c.max_pages = 26; }, "max_pages must be a whole number from 1 to 25"],
   [(c) => { c.min_answered = 0; }, "min_answered must be a whole number of 1 or more"],
+  [(c) => { c.match = null; }, "match must be one of: any, all."],
+  [(c) => { c.min_confidence = null; }, "min_confidence must be one of: low, medium, high."],
+  [(c) => { c.max_recency = null; }, "max_recency must be one of: older, 90d, 30d."],
+  [(c) => { c.max_pages = null; }, "max_pages must be a whole number from 1 to 25."],
+  [(c) => { c.min_answered = null; }, "min_answered must be a whole number of 1 or more."],
   [(c) => { c.colour = "orange"; }, "Unknown configuration key"],
 ];
 for (const [mutate, message] of mutations) {

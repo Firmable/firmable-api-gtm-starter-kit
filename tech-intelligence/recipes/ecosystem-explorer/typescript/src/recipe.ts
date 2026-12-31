@@ -42,7 +42,7 @@ const textKey = (v: unknown): string => (typeof v === "string" ? v : "");
 const nn = (v: unknown): Json => (v === undefined ? null : v);
 
 function whole(raw: Json, key: string, def: number, low: number, high: number | null): number {
-  const v = raw[key] ?? def;
+  const v = raw[key] === undefined ? def : raw[key];
   if (typeof v !== "number" || !Number.isInteger(v) || v < low || (high !== null && v > high)) {
     const upper = high !== null ? ` to ${high}` : " or more";
     throw new ConfigError(`${key} must be a whole number from ${low}${upper}.`);
@@ -54,7 +54,7 @@ export function loadConfig(raw: Json): Json {
   const unknown = Object.keys(raw).filter((k) => !TOP_KEYS.has(k)).sort();
   if (unknown.length) throw new ConfigError(`Unknown configuration key(s): ${unknown.join(", ")}`);
   const maxPages = whole(raw, "max_pages", 15, 1, MAX_PAGES_LIMIT);
-  const withEvidence = raw.with_evidence ?? false;
+  const withEvidence = raw.with_evidence === undefined ? false : raw.with_evidence;
   if (typeof withEvidence !== "boolean") throw new ConfigError("with_evidence must be true or false.");
   const minCompanies = whole(raw, "min_companies", 2, 1, null);
   const minAnswered = whole(raw, "min_answered", 5, 1, null);

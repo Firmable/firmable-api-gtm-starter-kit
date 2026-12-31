@@ -174,12 +174,21 @@ test("plan counts unique companies and pages", () => {
   assert.equal(call.toDict().published_estimate_upper_bound, 40);
 });
 
+test("null group_by and categories use defaults", () => {
+  assert.deepEqual(loadConfig({ group_by: null, categories: null }), loadConfig({}));
+});
+
 const bad: [(c: Json) => void, string][] = [
   [(c) => { c.max_pages = 26; }, "max_pages must be a whole number from 1 to 25"],
   [(c) => { c.max_pages = true; }, "max_pages must be a whole number"],
   [(c) => { c.min_companies = 0; }, "min_companies must be a whole number from 1 or more"],
   [(c) => { c.min_answered = "5"; }, "min_answered must be a whole number"],
   [(c) => { c.with_evidence = "yes"; }, "with_evidence must be true or false"],
+  [(c) => { c.max_pages = null; }, "max_pages must be a whole number from 1 to 25."],
+  [(c) => { c.min_companies = null; }, "min_companies must be a whole number from 1 or more."],
+  [(c) => { c.min_answered = null; }, "min_answered must be a whole number from 1 or more."],
+  [(c) => { c.with_evidence = null; }, "with_evidence must be true or false."],
+  [(c) => { c.cooccurrence_top = null; }, "cooccurrence_top must be a whole number from 2 to 200."],
   [(c) => { c.group_by = ""; }, "group_by must be the name of an input column"],
   [(c) => { c.group_by = "row_id"; }, "group_by cannot be row_id"],
   [(c) => { c.categories = ["data", ""]; }, "categories must be a list of category slugs"],

@@ -118,12 +118,13 @@ export function loadConfig(raw: Json): Json {
     if (both.length) throw new ConfigError(`${where}.when uses signal(s) in none and in all or any: ${both.join(", ")}`);
     tiers.push({ id: tid, label, when: w });
   });
-  if (typeof (raw.with_evidence ?? false) !== "boolean") throw new ConfigError("with_evidence must be true or false.");
-  const maxPages = raw.max_pages ?? 5;
+  const withEvidence = raw.with_evidence === undefined ? false : raw.with_evidence;
+  if (typeof withEvidence !== "boolean") throw new ConfigError("with_evidence must be true or false.");
+  const maxPages = raw.max_pages === undefined ? 5 : raw.max_pages;
   if (typeof maxPages !== "number" || !Number.isInteger(maxPages) || maxPages < 1 || maxPages > MAX_PAGES_LIMIT) {
     throw new ConfigError(`max_pages must be a whole number from 1 to ${MAX_PAGES_LIMIT}.`);
   }
-  return { signals, tiers, max_pages: maxPages, with_evidence: raw.with_evidence ?? false };
+  return { signals, tiers, max_pages: maxPages, with_evidence: withEvidence };
 }
 
 export function readInput(path: string): Row[] {
