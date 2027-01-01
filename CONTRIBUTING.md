@@ -8,6 +8,7 @@
 - Every recipe has a Python and a TypeScript implementation that produce the same `results.json`, `results.csv` and Markdown files for the same input. A change to one language needs the same change in the other.
 - Fixtures are synthetic. Use `.example` domains, IDs such as `f900000000001` and fictional names. Never commit real API responses that contain personal or customer data.
 - Do not add runtime dependencies without a strong reason. The shared clients use only the standard library and Node built-ins.
+- CI fails if any shared client file listed in `.github/scripts/check_shared_copies.py` is missing or differs from the copy in `gtm`.
 
 ## Set up
 
